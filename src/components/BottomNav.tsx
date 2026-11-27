@@ -36,7 +36,7 @@ export default function BottomNav() {
   }, [pathname]);
 
   // The Open Graph flyer is a single full screen shared on WhatsApp: no app navigation on top of it.
-  if (pathname.startsWith('/opengraph')) return null;
+  if (pathname.startsWith('/opengraph') || pathname.startsWith('/distribuidores')) return null;
 
   const onGreen = pathname === '/' || pathname.startsWith('/productos') || pathname.startsWith('/favoritos');
   const signedIn = Boolean(client && level);
