@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { HomeProperty } from '@/src/lib/homeData';
 import { typeLabels } from '@/src/utils/format';
@@ -19,6 +20,7 @@ import { OPEN_CLIENT_LOGIN } from '@/src/components/SignInNotice';
 import { useClient } from '@/src/context/ClientContext';
 import { applyBoxFirst, applyLevel } from '@/src/utils/pricing';
 import {
+  ArrowUpRight,
   ImageIcon,
   KeyRound,
   Search,
@@ -36,6 +38,24 @@ const HERO_HEADING_CLASS =
 const HERO_TEXT_CLASS =
   'mt-4 max-md:mt-1.5 md:mt-3 max-w-2xl max-md:w-full max-md:max-w-sm max-md:text-center text-[17px] max-md:text-[15px] max-md:leading-[1.35] max-md:tracking-[-0.022em] md:text-base text-white/95 font-normal leading-relaxed';
 
+/** Hero buttons (desktop): dark-to-light green vertical gradient (primary) and a white outline (secondary), both with hover and press effects. */
+const HERO_BTN_BASE =
+  'inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold transition-all duration-300 ease-out active:translate-y-0 active:scale-95';
+const HERO_BTN_PRIMARY =
+  `${HERO_BTN_BASE} group text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.35)] bg-gradient-to-b from-[#14532D] to-[#43A047] shadow-md shadow-black/25 ring-1 ring-white/30 hover:ring-white/70 hover:brightness-110 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-green-300/40 active:brightness-90`;
+const HERO_BTN_SECONDARY =
+  `${HERO_BTN_BASE} border-2 border-white bg-transparent text-white shadow-md shadow-black/25 hover:bg-white hover:text-[#14532D] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-white/30 active:bg-white/90`;
+
+/** Dashed box shown where the hero image goes until one is uploaded in Ajustes. */
+function HeroImagePlaceholder() {
+  return (
+    <div aria-hidden="true" className="w-full h-full rounded-2xl md:rounded-3xl border-2 border-dashed border-white/50 bg-white/10 flex flex-col items-center justify-center gap-2 text-white/80">
+      <ImageIcon className="w-12 h-12" />
+      <span className="text-xs font-semibold tracking-[0.18em] uppercase">Imagen de portada</span>
+    </div>
+  );
+}
+
 export default function HomePage({
   initialProperties = [],
 }: {
@@ -44,7 +64,7 @@ export default function HomePage({
 }) {
   const [baseProperties] = useState<HomeProperty[]>(initialProperties);
   // A customer who logged in with Acceso mayoristas sees their price level; everyone else sees list prices.
-  const { client, level } = useClient();
+  const { client, level, signOutClient } = useClient();
   const business = useBusiness();
   const router = useRouter();
   // Phone top nav: transparent over the hero, blurred and tinted once the page scrolls.
@@ -74,7 +94,7 @@ export default function HomePage({
   const bestSellers = useMemo(() => toBestSellers(properties), [properties]);
 
   return (
-    <div className="min-h-screen bg-[#FBFBFD] max-md:bg-white text-[#1D1D1F] selection:bg-[#000000] selection:text-[#FFFFFF] font-sans antialiased">
+    <div data-home-page className="min-h-screen bg-[color-mix(in_srgb,var(--brand-bg,#2E7D32)_65%,black)] text-[#1D1D1F] selection:bg-[#000000] selection:text-[#FFFFFF] font-sans antialiased">
 
       {/* --- PHONE TOP NAV: burger on the left; search and "add to home screen" on the right --- */}
       <header
@@ -82,12 +102,12 @@ export default function HomePage({
           scrolled ? 'bg-[color-mix(in_srgb,var(--brand-bg,#2E7D32)_72%,transparent)]' : 'bg-transparent'
         }`}
       >
-        <div className="bg-[#2E7D32] text-white text-center text-[11px] font-medium tracking-wide py-1.5 px-4 leading-snug pt-[calc(0.375rem+env(safe-area-inset-top))]">
+        <div className="bg-black text-white text-center text-[11px] font-medium tracking-wide py-1.5 px-4 leading-snug pt-[calc(0.375rem+env(safe-area-inset-top))]">
           <span>Entregas diarias en Maldonado y Punta del Este</span>
         </div>
         {/* Burger on the left, wholesale access in the centre, install and search on the right.
-            Over the white page the icons are dark green; once scrolled the green header bar returns them to white. */}
-        <div className={`h-14 px-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2 ${scrolled ? '' : '[&_button:not([data-nav-cta])]:!text-[#14532D] [&_button:not([data-nav-cta])]:!drop-shadow-none'}`}>
+            Icons are white on the green page. */}
+        <div className="h-14 px-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           <div className="justify-self-start">
             <MobileNavMenu bare align="left" />
           </div>
@@ -99,7 +119,7 @@ export default function HomePage({
                 type="button"
                 data-nav-cta
                 onClick={() => window.dispatchEvent(new CustomEvent(OPEN_CLIENT_LOGIN))}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#2E7D32] text-white px-4 h-9 text-sm font-semibold whitespace-nowrap shadow-sm active:scale-95 transition"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#2E7D32] px-4 h-9 text-sm font-semibold whitespace-nowrap shadow-sm active:scale-95 transition"
               >
                 <KeyRound className="w-4 h-4" />
                 Acceso Mayorista
@@ -126,7 +146,7 @@ export default function HomePage({
       <div className="relative max-w-[1440px] mx-auto px-0 md:max-w-none md:px-0 pt-0">
       {/* --- NAVIGATION --- */}
       <header className="hidden md:block absolute inset-x-0 top-0 z-50 text-white [&_nav]:!text-white [&_nav_a:hover]:!text-white/80">
-        <div className="bg-[#2E7D32] text-white text-center text-[11px] sm:text-xs font-medium tracking-wide py-1.5 px-4 sm:px-6 leading-snug">
+        <div className="bg-black text-white text-center text-[11px] sm:text-xs font-medium tracking-wide py-1.5 px-4 sm:px-6 leading-snug">
           <span>Entregas diarias en Maldonado y Punta del Este</span>
         </div>
         <div className="max-w-[1440px] mx-auto px-6 h-16 flex items-center justify-between">
@@ -139,42 +159,83 @@ export default function HomePage({
           </div>
         </div>
       </header>
-        <section data-home-hero className="relative w-full max-md:mx-3 max-md:mt-[calc(5.25rem+0.75rem+env(safe-area-inset-top))] max-md:w-auto max-md:aspect-square max-md:overflow-visible max-md:mb-3 max-md:flex max-md:flex-col max-md:justify-center max-md:rounded-3xl max-md:shadow-md max-md:shadow-black/15 overflow-hidden md:rounded-none border-0 border-[var(--brand-bg,#2E7D32)] bg-[var(--brand-bg,#2E7D32)] text-white md:flex md:items-center md:h-[80svh] md:min-h-[480px] md:pt-12 md:pb-24">
-          {/* Wider screens: background photo with a dark radial overlay behind the text. Phones: flat brand green, no photo. */}
+        <section data-home-hero className="relative w-full max-md:mx-3 max-md:mt-[calc(5.25rem+0.75rem+env(safe-area-inset-top))] max-md:w-auto max-md:aspect-square max-md:overflow-visible max-md:mb-3 max-md:flex max-md:flex-col max-md:justify-center max-md:rounded-3xl max-md:shadow-md max-md:shadow-black/15 overflow-hidden md:rounded-none border-0 border-[var(--brand-bg,#2E7D32)] bg-[var(--brand-bg,#2E7D32)] md:bg-[color-mix(in_srgb,var(--brand-bg,#2E7D32)_65%,black)] text-white md:pt-36 md:pb-16 lg:pb-20">
+          {/* Phones: the hero image uploaded in Ajustes fills the whole square card on its own (no text). */}
           {business.heroImage && (
-            <>
-              <div aria-hidden="true" className="absolute inset-0 bg-cover bg-[position:50%_75%] hidden md:block" style={{ backgroundImage: `url(${JSON.stringify(business.heroImage)})` }} />
-            </>
+            <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-cover bg-center md:hidden" style={{ backgroundImage: `url(${JSON.stringify(business.heroImage)})` }} />
           )}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-transparent md:bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.65)_0%,rgba(0,0,0,0.4)_40%,transparent_75%)]"
-          />
-            <div className="relative w-full max-md:flex-1 px-5 md:px-[max(2.5rem,calc((100%-1440px)/2+4rem))] max-md:py-5 pt-[clamp(16px,4svh,32px)] pb-[max(clamp(16px,4svh,32px),env(safe-area-inset-bottom))] flex flex-col items-center text-center md:pt-9 md:pb-9 md:landscape:max-xl:pt-7 md:landscape:max-xl:pb-7 md:portrait:pt-7 md:portrait:pb-7">
-            {business.heroEyebrow && (
-              <span className="max-md:hidden block w-fit max-md:mt-0 md:inline-block rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase">
-                {business.heroEyebrow}
-              </span>
-            )}
-            {/* Phones: the logo from Ajustes (or a placeholder until one is set) instead of the text. */}
-            <div className="md:hidden flex-1 self-stretch flex items-center justify-center">
-              {business.logo ? (
-                // eslint-disable-next-line @next/next/no-img-element -- logo URL comes from Ajustes (ImageKit), any size
-                <img src={business.logo} alt={brandOf(business)} className="w-full h-full object-contain" />
+          {/* Desktop: two columns, text and buttons on the left, the square hero image on the right. */}
+          <div className="relative w-full max-md:flex-1 max-md:p-5 max-md:flex max-md:flex-col md:grid md:grid-cols-2 md:items-center md:gap-12 lg:gap-16 md:px-[max(2.5rem,calc((100%-1440px)/2+4rem))]">
+            <div className="max-md:contents md:flex md:flex-col md:items-start md:text-left">
+              {business.heroEyebrow && (
+                <span className="max-md:hidden inline-block w-fit rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase">
+                  {business.heroEyebrow}
+                </span>
+              )}
+              {/* Phones without a hero image: the logo from Ajustes, or a placeholder until one of them is uploaded. */}
+              {!business.heroImage && (
+                <div className="md:hidden flex-1 self-stretch flex items-center justify-center">
+                  {business.logo ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- logo URL comes from Ajustes (ImageKit), any size
+                    <img src={business.logo} alt={brandOf(business)} className="w-full h-full object-contain" />
+                  ) : (
+                    <HeroImagePlaceholder />
+                  )}
+                </div>
+              )}
+              {/* The heading stays in the page for screen readers and search engines on phones, just not drawn. */}
+              {business.heroHeading && (
+                <h1 className={`${HERO_HEADING_CLASS} whitespace-pre-line max-md:sr-only`}>{business.heroHeading}</h1>
+              )}
+              {business.heroText && (
+                <p className={`${HERO_TEXT_CLASS} whitespace-pre-line max-md:hidden`}>{business.heroText}</p>
+              )}
+              <div className="max-md:hidden mt-8 flex flex-wrap gap-3">
+                {client && level ? (
+                  <>
+                    <Link href="/productos" className={HERO_BTN_PRIMARY}>
+                      <span className="truncate max-w-56">Catálogo · {client.businessName}</span>
+                      <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </Link>
+                    <button type="button" onClick={signOutClient} className={HERO_BTN_SECONDARY}>
+                      Cerrar sesión
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/productos"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        window.dispatchEvent(new CustomEvent(OPEN_CLIENT_LOGIN, { detail: { redirect: '/productos' } }));
+                      }}
+                      className={HERO_BTN_PRIMARY}
+                    >
+                      <span>Acceso al Catálogo Mayorista</span>
+                      <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </Link>
+                    <a href="#contact" className={HERO_BTN_SECONDARY}>
+                      <KeyRound className="w-4 h-4" />
+                      <span>Solicitar acceso mayorista</span>
+                    </a>
+                  </>
+                )}
+              </div>
+            </div>
+            <div className="hidden md:block">
+              {business.heroImage ? (
+                // eslint-disable-next-line @next/next/no-img-element -- image URL comes from Ajustes (ImageKit), any size
+                <img
+                  src={business.heroImage}
+                  alt=""
+                  className="w-full max-w-[560px] ml-auto aspect-square object-cover rounded-3xl shadow-2xl shadow-black/25"
+                />
               ) : (
-                <div aria-hidden="true" className="w-full h-full rounded-2xl border-2 border-dashed border-white/50 bg-white/10 flex flex-col items-center justify-center gap-2 text-white/80">
-                  <ImageIcon className="w-12 h-12" />
-                  <span className="text-xs font-semibold tracking-[0.18em] uppercase">Logo</span>
+                <div className="w-full max-w-[560px] ml-auto aspect-square">
+                  <HeroImagePlaceholder />
                 </div>
               )}
             </div>
-            {/* The heading stays in the page for screen readers and search engines on phones, just not drawn. */}
-            {business.heroHeading && (
-              <h1 className={`${HERO_HEADING_CLASS} whitespace-pre-line max-md:sr-only`}>{business.heroHeading}</h1>
-            )}
-            {business.heroText && (
-              <p className={`${HERO_TEXT_CLASS} whitespace-pre-line max-md:hidden`}>{business.heroText}</p>
-            )}
           </div>
         </section>
       </div>
@@ -183,7 +244,6 @@ export default function HomePage({
       <CatalogPage
         items={baseProperties}
         embedded
-        gridTitle="Nuestros Productos"
         afterGrid={<SimilarItems title="Más vendidos" items={bestSellers} embedded />}
         leading={(
         <form
@@ -193,10 +253,10 @@ export default function HomePage({
               const q = query.trim();
               router.push(q ? `/productos?q=${encodeURIComponent(q)}` : '/productos');
             }}
-            className="w-full mb-0 bg-white rounded-2xl shadow-lg border border-[#000000]/5 p-3 flex flex-col gap-3"
+            className="w-full mb-0 bg-white/25 backdrop-blur-md rounded-2xl shadow-lg border border-white/20 p-3 flex flex-col gap-3"
           >
             <div className="flex items-center gap-2 pl-3">
-              <Search className="hidden md:block w-5 h-5 text-[#515154] shrink-0" />
+              <Search className="hidden md:block w-5 h-5 text-white shrink-0" />
               <input
                 id="home-search"
                 type="search"
@@ -204,14 +264,14 @@ export default function HomePage({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Buscá por nombre, categoría o precio…"
                 aria-label="Buscar productos por nombre, categoría o precio"
-                className="min-w-0 flex-1 bg-transparent px-2 md:px-4 py-3 text-base md:text-sm text-[#1D1D1F] placeholder:text-[#86868B] outline-none"
+                className="min-w-0 flex-1 bg-transparent px-2 md:px-4 py-3 text-base md:text-sm text-white placeholder:text-white/75 outline-none [&::-webkit-search-cancel-button]:invert"
               />
               <button
                 type="submit"
                 aria-label="Buscar"
-                className="shrink-0 bg-[#2E7D32] text-white text-xs font-medium w-11 h-11 md:w-auto md:h-auto md:px-6 md:py-3 rounded-full hover:bg-[#2E7D32]/85 transition-all flex items-center justify-center"
+                className="shrink-0 bg-white text-[#14532D] text-xs font-semibold w-11 h-11 md:w-auto md:h-auto md:px-6 md:py-3 rounded-full shadow-md shadow-black/20 hover:bg-white/90 active:scale-95 transition-all flex items-center justify-center"
               >
-                <Search className="w-4 h-4 md:hidden" />
+                <Search className="w-5 h-5 md:hidden [stroke-width:2.5]" />
                 <span className="hidden md:inline">Buscar</span>
               </button>
             </div>
@@ -221,9 +281,9 @@ export default function HomePage({
 
       {/* --- BODY: search, category pills and the "Más vendidos" slider. The full catalog (12 per page) lives at /productos --- */}
 
-      <InfoSections onGreen={false} />
+      <InfoSections greenDesktop />
 
-      <SiteFooter onGreen={false} />
+      <SiteFooter greenDesktop />
 
     </div>
   );

@@ -206,10 +206,10 @@ const activeFilters =
 
   const soft = embedded ? 'bg-[#F5F5F7]' : 'bg-white'; // controls sit on a white section when embedded
   return (
-    <div className={`${embedded ? 'bg-white rounded-t-3xl -mt-6 max-md:mt-0 relative z-10' : 'min-h-screen bg-[#FBFBFD] max-md:bg-[var(--brand-bg,#2E7D32)]'} text-[#1D1D1F] selection:bg-[#000000] selection:text-[#FFFFFF] font-sans antialiased`}>
+    <div className={`${embedded ? 'relative z-10 text-white' : 'min-h-screen bg-[#FBFBFD] max-md:bg-[var(--brand-bg,#2E7D32)] text-[#1D1D1F]'} selection:bg-[#000000] selection:text-[#FFFFFF] font-sans antialiased`}>
       {/* --- NAVIGATION --- */}
       {!embedded && <header className={`sticky top-0 z-50 transition-[background-color,backdrop-filter] duration-300 ${scrolled ? 'max-md:bg-[color-mix(in_srgb,var(--brand-bg,#2E7D32)_80%,transparent)] md:bg-[#FBFBFD]/80 backdrop-blur-md' : 'bg-transparent'}`}>
-        <div className="bg-[#2E7D32] text-white text-center text-[11px] sm:text-xs font-medium tracking-wide py-1.5 px-4 sm:px-6 leading-snug">
+        <div className="bg-black text-white text-center text-[11px] sm:text-xs font-medium tracking-wide py-1.5 px-4 sm:px-6 leading-snug">
           <span>Entregas diarias en Maldonado y Punta del Este</span>
         </div>
         <div className="max-w-[1440px] mx-auto px-6 h-16 flex items-center justify-between">
@@ -401,7 +401,7 @@ const activeFilters =
             <div
               role="group"
               aria-label="Categorías"
-              className={`flex flex-1 ${leading ? 'md:w-1/2 md:flex-none' : ''} min-w-0 flex-nowrap items-center gap-2 overflow-x-auto -ml-3 pl-3 md:mx-0 md:pl-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+              className={`flex flex-1 ${leading ? 'md:w-1/2 md:flex-none' : ''} min-w-0 flex-nowrap items-center ${embedded ? 'gap-5' : 'gap-2'} overflow-x-auto -ml-3 pl-3 md:mx-0 md:pl-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
             >
               {[{ id: 'all', label: 'Todas' }, ...categories].map((c) => {
                 const active = category === c.id;
@@ -411,16 +411,23 @@ const activeFilters =
                     type="button"
                     onClick={() => change(setCategory)(c.id)}
                     aria-pressed={active}
-                    className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-xs font-medium transition-colors ${
-                      active ? 'bg-[#2E7D32] text-white' : `${soft} text-[#1D1D1F] hover:bg-[#F5F5F7]`
-                    }`}
+                    className={
+                      embedded
+                        ? // Homepage: plain text tabs on the green page, the active one underlined.
+                          `shrink-0 whitespace-nowrap px-1 py-2 text-sm font-medium border-b-2 transition-colors ${
+                            active ? 'text-white border-white' : 'text-white/70 border-transparent hover:text-white'
+                          }`
+                        : `shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-xs font-medium transition-colors ${
+                            active ? 'bg-[#2E7D32] text-white' : `${soft} text-[#1D1D1F] hover:bg-[#F5F5F7]`
+                          }`
+                    }
                   >
                     {c.label}
                   </button>
                 );
               })}
             </div>
-            <div role="group" aria-label="Diseño de la lista" className={`md:hidden shrink-0 inline-flex rounded-full ${soft} p-0.5`}>
+            <div role="group" aria-label="Diseño de la lista" className={`md:hidden shrink-0 inline-flex rounded-full ${soft} text-[#1D1D1F] p-0.5`}>
               {([
                 ['one', Square, '1 columna'],
                 ['two', LayoutGrid, '2 columnas'],
@@ -449,9 +456,9 @@ const activeFilters =
 
         <div className={`grid ${layout === 'two' ? 'grid-cols-2' : 'grid-cols-1'} md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6`}>
           {filtered.length === 0 && (
-            <div className="col-span-full text-center text-[#515154] text-sm py-16">
+            <div className={`col-span-full text-center text-sm py-16 ${embedded ? 'text-white/85' : 'text-[#515154]'}`}>
               <p>No hay productos que coincidan con tu búsqueda.</p>
-              <button type="button" onClick={reset} className="mt-3 font-medium text-[#1D1D1F] underline underline-offset-4">
+              <button type="button" onClick={reset} className={`mt-3 font-medium underline underline-offset-4 ${embedded ? 'text-white' : 'text-[#1D1D1F]'}`}>
                 Borrar filtros
               </button>
             </div>
@@ -470,7 +477,7 @@ const activeFilters =
             <div key={prop.id}>
             <div className={layout === 'list' ? 'hidden md:block' : ''}>
             <div
-              className={`group relative ${layout === 'one' ? 'aspect-[4/3] md:aspect-square' : 'aspect-square'} rounded-2xl overflow-hidden bg-[#E5E5EA] flex flex-col justify-end p-3 md:p-5 transition-transform duration-500 hover:-translate-y-1`}
+              className={`group relative ${layout === 'one' ? 'aspect-[4/3] md:aspect-square' : 'aspect-square'} rounded-2xl overflow-hidden bg-black/30 flex flex-col justify-end p-3 md:p-5 shadow-lg shadow-black/25 transition-[transform,box-shadow] duration-300 ease-out hover:scale-[1.03] hover:shadow-2xl hover:shadow-black/35 hover:z-10 active:scale-[0.98]`}
             >
               <div className={`absolute inset-0 transition-transform duration-700 group-hover:scale-105 ${prop.inStock === false ? 'opacity-50 grayscale' : ''}`}>
                 <PropertyImage
@@ -523,7 +530,7 @@ const activeFilters =
             </div>
             </div>
             {layout === 'list' && (
-              <div className={`md:hidden flex items-center gap-3 overflow-hidden rounded-2xl ${soft} border border-[#000000]/5 pr-2.5`}>
+              <div className={`md:hidden flex items-center gap-3 overflow-hidden rounded-2xl ${soft} text-[#1D1D1F] pr-2.5 shadow-lg shadow-black/25 transition-transform duration-300 ease-out hover:scale-[1.02] active:scale-[0.98]`}>
                 {prop.href ? (
                   <Link
                     href={prop.href}
@@ -576,7 +583,7 @@ const activeFilters =
         </div>
 
         {embedded && filtered.length > PAGE_SIZE && (
-          <div className="mt-8 flex items-center justify-center gap-2 text-sm text-[#515154]">
+          <div className="mt-8 flex items-center justify-center gap-2 text-sm text-white/85">
             <label htmlFor="page-size">Mostrar</label>
             <select
               id="page-size"
@@ -595,7 +602,7 @@ const activeFilters =
         )}
 
         {totalPages > 1 && (
-          <nav aria-label="Páginas del catálogo" className="mt-8 flex flex-wrap items-center justify-center gap-2">
+          <nav aria-label="Páginas del catálogo" className="mt-8 flex flex-wrap items-center justify-center gap-2 text-[#1D1D1F]">
             <button
               type="button"
               onClick={() => goToPage(currentPage - 1)}
@@ -615,7 +622,7 @@ const activeFilters =
                   aria-label={`Página ${n}`}
                   aria-current={n === currentPage ? 'page' : undefined}
                   className={`h-11 min-w-11 px-3 rounded-full text-sm font-medium transition-colors ${
-                    n === currentPage ? 'bg-[#2E7D32] text-white' : `${soft} hover:bg-[#F5F5F7]`
+                    n === currentPage ? (embedded ? 'bg-white text-[#2E7D32] ring-2 ring-white' : 'bg-[#2E7D32] text-white') : `${soft} hover:bg-[#F5F5F7]`
                   }`}
                 >
                   {n}
