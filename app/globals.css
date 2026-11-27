@@ -146,10 +146,10 @@ html {
   }
 }
 
-/* The homepage is a darker green all the way down: match it behind the page too (bottom-nav space below the
-   footer, overscroll, Safari's bars). Same mix as the homepage background in HomePage.tsx. */
-html:has([data-home-page]),
-html:has([data-home-page]) body {
+/* Store pages (home, catalog) are a darker green all the way down: match it behind the page too (bottom-nav space
+   below the footer, overscroll, Safari's bars). Same mix as STORE_BG in SiteHeader.tsx. */
+html:has([data-store-page]),
+html:has([data-store-page]) body {
   background: color-mix(in srgb, var(--brand-bg, #2e7d32) 65%, black);
 }
 

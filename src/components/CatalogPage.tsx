@@ -7,18 +7,14 @@ import { Heart, LayoutGrid, List, LogOut, Plus, Search, SlidersHorizontal, Squar
 import type { HomeProperty } from '@/src/lib/homeData';
 import { typeLabels } from '@/src/utils/format';
 import PropertyImage from '@/src/components/PropertyImage';
-import CartButton from '@/src/components/CartButton';
 import { unitPriceOf } from '@/src/components/CartDrawer';
 import { useCart } from '@/src/context/CartContext';
 import SiteFooter from '@/src/components/SiteFooter';
-import WholesaleAccess from '@/src/components/WholesaleAccess';
+import SiteHeader, { STORE_BG } from '@/src/components/SiteHeader';
 import FavoriteButton from '@/src/components/FavoriteButton';
-import SiteNavLinks from '@/src/components/SiteNavLinks';
-import MobileNavMenu from '@/src/components/MobileNavMenu';
 import { useClient } from '@/src/context/ClientContext';
 import { applyBoxFirst, applyLevel, cardPrices } from '@/src/utils/pricing';
 import InfoSections from '@/src/components/InfoSections';
-import BrandName from '@/src/components/BrandName';
 
 const PAGE_SIZE = 12; // default products per page
 const PAGE_SIZES = [12, 24, 36, 48, 60];
@@ -41,7 +37,7 @@ const availabilityLabels: Record<Availability, string> = {
 
 const fieldClass =
   'w-full bg-[#FBFBFD] border border-[#000000]/10 rounded-xl px-3 py-2.5 text-sm text-[#1D1D1F] focus:outline-none focus:border-[#1D1D1F] transition-colors';
-const labelClass = 'block text-[10px] uppercase tracking-wider font-semibold text-[#515154] mb-1.5';
+const labelClass = 'block text-[10px] uppercase tracking-wider font-semibold text-white/80 mb-1.5';
 
 /** Greeting for the hour of the day on the visitor's device. */
 const greeting = () => {
@@ -96,14 +92,6 @@ const [filtersOpen, setFiltersOpen] = useState(false); // mobile only
     if (av || mn || mx || so) setFiltersOpen(true); // show the advanced filters that were applied
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
-// The top nav is transparent at the top of the page and gets a blurred background once you scroll.
-const [scrolled, setScrolled] = useState(false);
-useEffect(() => {
-  const onScroll = () => setScrolled(window.scrollY > 8);
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
-  return () => window.removeEventListener('scroll', onScroll);
-}, []);
 
   // Cart: shared with every page (see CartContext).
   const { add: addToCart } = useCart();
@@ -204,31 +192,18 @@ const activeFilters =
     document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const soft = embedded ? 'bg-[#F5F5F7]' : 'bg-white'; // controls sit on a white section when embedded
+  const soft = 'bg-[#F5F5F7]'; // light controls on the dark green page
   return (
-    <div className={`${embedded ? 'relative z-10 text-white' : 'min-h-screen bg-[#FBFBFD] max-md:bg-[var(--brand-bg,#2E7D32)] text-[#1D1D1F]'} selection:bg-[#000000] selection:text-[#FFFFFF] font-sans antialiased`}>
-      {/* --- NAVIGATION --- */}
-      {!embedded && <header className={`sticky top-0 z-50 transition-[background-color,backdrop-filter] duration-300 ${scrolled ? 'max-md:bg-[color-mix(in_srgb,var(--brand-bg,#2E7D32)_80%,transparent)] md:bg-[#FBFBFD]/80 backdrop-blur-md' : 'bg-transparent'}`}>
-        <div className="bg-black text-white text-center text-[11px] sm:text-xs font-medium tracking-wide py-1.5 px-4 sm:px-6 leading-snug">
-          <span>Entregas diarias en Maldonado y Punta del Este</span>
-        </div>
-        <div className="max-w-[1440px] mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="font-semibold text-sm min-[420px]:text-base sm:text-lg tracking-tight"><BrandName onDark /></Link>
-          <SiteNavLinks />
-          <div className="flex items-center gap-1">
-          <WholesaleAccess glass />
-          <CartButton glass />
-          <MobileNavMenu glass />
-          </div>
-        </div>
-      </header>}
+    <div data-store-page={embedded ? undefined : true} className={`${embedded ? 'relative z-10' : `min-h-screen ${STORE_BG}`} text-white selection:bg-[#000000] selection:text-[#FFFFFF] font-sans antialiased`}>
+      {/* Shared storefront header (same as the homepage) */}
+      {!embedded && <SiteHeader categories={categories} initialQuery={query} />}
 
       {/* --- ALL PRODUCTS: 4-column grid --- */}
-      <section id="catalog" className={`pt-4 md:pt-6 pb-12 px-3 md:px-6 max-w-[1440px] mx-auto scroll-mt-32 ${embedded ? 'max-md:pt-0' : 'bg-[#ECECF1] rounded-3xl max-md:mt-3 max-md:mb-2 md:mt-4 md:w-[calc(100%-3rem)]'}`}>
+      <section id="catalog" className={`pt-4 md:pt-6 pb-12 px-3 md:px-6 max-w-[1440px] mx-auto scroll-mt-32 ${embedded ? 'max-md:pt-0' : 'md:pt-10'}`}>
         {/* Signed-in customer: greeting with their favorites and a log-out button, above the search */}
         {client && level && (
           <div className="mb-5 flex flex-col items-center gap-2 text-center md:flex-row md:justify-between md:text-left">
-            <p className="text-[clamp(24px,7.5vw,28px)] md:text-2xl font-semibold tracking-[-0.02em] leading-[1.15] text-[#1D1D1F] text-balance">
+            <p className="text-[clamp(24px,7.5vw,28px)] md:text-2xl font-semibold tracking-[-0.02em] leading-[1.15] text-white text-balance">
               {greeting()}, {(client.contactName || client.businessName).split(' ')[0]}
             </p>
             <div className="flex items-center gap-2">
@@ -267,24 +242,24 @@ const activeFilters =
               setPage(1);
               document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
             }}
-            className="w-full bg-white text-[#1D1D1F] rounded-2xl shadow-lg border border-[#000000]/5 p-3 md:p-4"
+            className="w-full bg-white/25 backdrop-blur-md text-white rounded-2xl shadow-lg border border-white/20 p-3 md:p-4"
           >
             <div className="flex items-center gap-2">
-              <Search className="hidden md:block ml-2 w-5 h-5 text-[#515154] shrink-0" />
+              <Search className="hidden md:block ml-2 w-5 h-5 text-white shrink-0" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => change(setQuery)(e.target.value)}
                 placeholder="Buscá por nombre, categoría o precio…"
                 aria-label="Buscar productos por nombre, categoría o precio"
-                className="min-w-0 flex-1 bg-transparent px-3 md:px-2 py-3 text-sm placeholder:text-[#86868B] outline-none"
+                className="min-w-0 flex-1 bg-transparent px-3 md:px-2 py-3 text-base md:text-sm text-white placeholder:text-white/75 outline-none [&::-webkit-search-cancel-button]:invert"
               />
               <button
                 type="button"
                 onClick={() => setFiltersOpen((o) => !o)}
                 aria-expanded={filtersOpen}
                 aria-controls="advanced-filters"
-                className={`md:hidden shrink-0 relative w-11 h-11 rounded-full ${soft} flex items-center justify-center`}
+                className={`md:hidden shrink-0 relative w-11 h-11 rounded-full ${soft} text-[#1D1D1F] flex items-center justify-center`}
                 aria-label="Mostrar filtros"
               >
                 <SlidersHorizontal className="w-4 h-4" />
@@ -297,16 +272,16 @@ const activeFilters =
               <button
                 type="submit"
                 aria-label="Buscar"
-                className="shrink-0 bg-[#2E7D32] text-white text-xs font-medium w-11 h-11 md:w-auto md:h-auto md:px-6 md:py-3 rounded-full hover:bg-[#2E7D32]/85 transition-all flex items-center justify-center"
+                className="shrink-0 bg-white text-[#14532D] text-xs font-semibold w-11 h-11 md:w-auto md:h-auto md:px-6 md:py-3 rounded-full shadow-md shadow-black/20 hover:bg-white/90 active:scale-95 transition-all flex items-center justify-center"
               >
-                <Search className="w-4 h-4 md:hidden" />
+                <Search className="w-5 h-5 md:hidden [stroke-width:2.5]" />
                 <span className="hidden md:inline">Buscar</span>
               </button>
             </div>
 
             <div
               id="advanced-filters"
-              className={`${filtersOpen ? 'grid' : 'hidden'} md:grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4 mt-3 pt-3 md:mt-4 md:pt-4 border-t border-[#000000]/5`}
+              className={`${filtersOpen ? 'grid' : 'hidden'} md:grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4 mt-3 pt-3 md:mt-4 md:pt-4 border-t border-white/20`}
             >
               <div>
                 <label htmlFor="f-category" className={labelClass}>Categoría</label>
@@ -383,7 +358,7 @@ const activeFilters =
                 <button
                   type="button"
                   onClick={reset}
-                  className="inline-flex items-center gap-1 font-medium text-[#1D1D1F] hover:text-[#515154]"
+                  className="inline-flex items-center gap-1 font-medium text-white hover:text-white/80"
                 >
                   <X className="w-3.5 h-3.5" /> Borrar filtros
                 </button>
@@ -401,7 +376,7 @@ const activeFilters =
             <div
               role="group"
               aria-label="Categorías"
-              className={`flex flex-1 ${leading ? 'md:w-1/2 md:flex-none' : ''} min-w-0 flex-nowrap items-center ${embedded ? 'gap-5' : 'gap-2'} overflow-x-auto -ml-3 pl-3 md:mx-0 md:pl-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+              className={`flex flex-1 ${leading ? 'md:w-1/2 md:flex-none' : ''} min-w-0 flex-nowrap items-center gap-5 overflow-x-auto -ml-3 pl-3 md:mx-0 md:pl-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
             >
               {[{ id: 'all', label: 'Todas' }, ...categories].map((c) => {
                 const active = category === c.id;
@@ -411,16 +386,10 @@ const activeFilters =
                     type="button"
                     onClick={() => change(setCategory)(c.id)}
                     aria-pressed={active}
-                    className={
-                      embedded
-                        ? // Homepage: plain text tabs on the green page, the active one underlined.
-                          `shrink-0 whitespace-nowrap px-1 py-2 text-sm font-medium border-b-2 transition-colors ${
-                            active ? 'text-white border-white' : 'text-white/70 border-transparent hover:text-white'
-                          }`
-                        : `shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-xs font-medium transition-colors ${
-                            active ? 'bg-[#2E7D32] text-white' : `${soft} text-[#1D1D1F] hover:bg-[#F5F5F7]`
-                          }`
-                    }
+                    // Plain text tabs on the green page, the active one underlined.
+                    className={`shrink-0 whitespace-nowrap px-1 py-2 text-sm font-medium border-b-2 transition-colors ${
+                      active ? 'text-white border-white' : 'text-white/70 border-transparent hover:text-white'
+                    }`}
                   >
                     {c.label}
                   </button>
@@ -456,9 +425,9 @@ const activeFilters =
 
         <div className={`grid ${layout === 'two' ? 'grid-cols-2' : 'grid-cols-1'} md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6`}>
           {filtered.length === 0 && (
-            <div className={`col-span-full text-center text-sm py-16 ${embedded ? 'text-white/85' : 'text-[#515154]'}`}>
+            <div className={`col-span-full text-center text-sm py-16 text-white/85`}>
               <p>No hay productos que coincidan con tu búsqueda.</p>
-              <button type="button" onClick={reset} className={`mt-3 font-medium underline underline-offset-4 ${embedded ? 'text-white' : 'text-[#1D1D1F]'}`}>
+              <button type="button" onClick={reset} className={`mt-3 font-medium underline underline-offset-4 text-white`}>
                 Borrar filtros
               </button>
             </div>
@@ -630,7 +599,7 @@ const activeFilters =
                   aria-label={`Página ${n}`}
                   aria-current={n === currentPage ? 'page' : undefined}
                   className={`h-11 min-w-11 px-3 rounded-full text-sm font-medium transition-colors ${
-                    n === currentPage ? (embedded ? 'bg-white text-[#2E7D32] ring-2 ring-white' : 'bg-[#2E7D32] text-white') : `${soft} hover:bg-[#F5F5F7]`
+                    n === currentPage ? 'bg-white text-[#2E7D32] ring-2 ring-white' : `${soft} hover:bg-[#F5F5F7]`
                   }`}
                 >
                   {n}
@@ -652,19 +621,19 @@ const activeFilters =
 
         {!embedded && filtered.length > 0 && (
           <div className="mt-10 grid grid-cols-1 md:grid-cols-3 items-center gap-4 text-sm">
-            <Link href="/" className="justify-self-center md:justify-self-start font-medium text-[#1D1D1F] hover:text-[#515154] transition-colors">
+            <Link href="/" className="justify-self-center md:justify-self-start font-medium text-white hover:text-white/80 transition-colors">
               ← Volver al inicio
             </Link>
-            <p className="justify-self-center md:justify-self-end text-xs text-[#515154]">
+            <p className="justify-self-center md:justify-self-end text-xs text-white/75">
               Página {currentPage} de {totalPages} · {filtered.length} productos
             </p>
           </div>
         )}
       </section>
 
-      {!embedded && <InfoSections />}
+      {!embedded && <InfoSections greenDesktop />}
 
-      {!embedded && <SiteFooter />}
+      {!embedded && <SiteFooter greenDesktop />}
     </div>
   );
 }

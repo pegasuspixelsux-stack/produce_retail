@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getBusinessSettings } from '@/src/services/businessService';
+import SiteHeader from '@/src/components/SiteHeader';
 
 export const metadata: Metadata = {
   title: 'Política de privacidad',
@@ -24,6 +25,8 @@ export default async function PrivacyPage() {
   const contact = b.email || b.whatsapp || b.phone;
 
   return (
+    <>
+      <SiteHeader />
     <main className="max-w-3xl mx-auto px-6 py-14 text-[#1D1D1F]">
       <Link href="/" className="text-sm text-[#515154] hover:text-[#1D1D1F]">← Volver al inicio</Link>
       <h1 className="mt-6 text-3xl md:text-4xl font-semibold tracking-tight">Política de privacidad</h1>
@@ -113,5 +116,6 @@ export default async function PrivacyPage() {
         </p>
       </Section>
     </main>
+    </>
   );
 }

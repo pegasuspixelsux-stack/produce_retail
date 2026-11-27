@@ -12,11 +12,8 @@ import { formatMoney, mergeCategories, priceWithShortUnit, quantityLabel } from 
 import CartDrawer, { unitPriceOf, type CartLine } from '@/src/components/CartDrawer';
 import PropertyImage from '@/src/components/PropertyImage';
 import SignInNotice from '@/src/components/SignInNotice';
-import SiteNavLinks from '@/src/components/SiteNavLinks';
-import MobileNavMenu from '@/src/components/MobileNavMenu';
-import WholesaleAccess from '@/src/components/WholesaleAccess';
 import SiteFooter from '@/src/components/SiteFooter';
-import BrandName from '@/src/components/BrandName';
+import SiteHeader from '@/src/components/SiteHeader';
 
 /**
  * "Mis favoritos" / quick order: the customer's saved products with TODAY's price. Prices are never
@@ -92,16 +89,7 @@ export default function FavoritesPage() {
 
   return (
     <div className="min-h-screen bg-[#FBFBFD] max-md:bg-[var(--brand-bg,#2E7D32)] text-[#1D1D1F] font-sans antialiased flex flex-col">
-      <header className="border-b border-[#000000]/5 bg-[#FBFBFD]">
-        <div className="max-w-[1440px] mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="font-semibold text-sm min-[420px]:text-base sm:text-lg tracking-tight"><BrandName /></Link>
-          <SiteNavLinks />
-          <div className="flex items-center gap-3">
-            <WholesaleAccess />
-            <MobileNavMenu />
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main className="flex-1 w-full max-w-3xl mx-auto px-6 max-md:px-0 py-10 max-md:py-3 md:py-14">
         <div className="max-md:bg-white max-md:rounded-3xl max-md:p-5">

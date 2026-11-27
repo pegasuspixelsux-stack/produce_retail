@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { commonsPage, itemImagesById } from '@/src/data/itemImages';
+import SiteHeader from '@/src/components/SiteHeader';
 
 export const metadata: Metadata = {
   title: 'Créditos de fotos',
@@ -10,6 +11,8 @@ export const metadata: Metadata = {
 export default function CreditsPage() {
   const rows = Object.entries(itemImagesById).sort((a, b) => a[1].title.localeCompare(b[1].title, 'es'));
   return (
+    <>
+      <SiteHeader />
     <main className="max-w-3xl mx-auto px-6 py-14 text-[#1D1D1F]">
       <Link href="/" className="text-sm text-[#515154] hover:text-[#1D1D1F]">← Volver al inicio</Link>
       <h1 className="mt-6 text-3xl font-semibold tracking-tight">Créditos de fotos</h1>
@@ -31,5 +34,6 @@ export default function CreditsPage() {
         ))}
       </ul>
     </main>
+    </>
   );
 }

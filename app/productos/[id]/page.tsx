@@ -9,18 +9,14 @@ import type { Property } from '@/src/types/firestore';
 import { formatMoney, formatQuantity, mergeCategories, withUnitSuffix } from '@/src/utils/format';
 import BuyBox from '@/src/components/BuyBox';
 import ItemPriceView from '@/src/components/ItemPriceView';
-import WholesaleAccess from '@/src/components/WholesaleAccess';
 import FavoriteButton from '@/src/components/FavoriteButton';
-import SiteNavLinks from '@/src/components/SiteNavLinks';
-import CartButton from '@/src/components/CartButton';
-import MobileNavMenu from '@/src/components/MobileNavMenu';
 import SimilarItems, { type SimilarItem } from '@/src/components/SimilarItems';
 import PropertyImage from '@/src/components/PropertyImage';
 import HeroArrow from '@/src/components/HeroArrow';
 import SwipeSection from '@/src/components/SwipeSection';
 import InfoSections from '@/src/components/InfoSections';
 import SiteFooter from '@/src/components/SiteFooter';
-import BrandName from '@/src/components/BrandName';
+import SiteHeader from '@/src/components/SiteHeader';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -99,20 +95,8 @@ export default async function ItemPage({ params }: Props) {
 
   return (
     <div className="relative min-h-screen bg-[#FBFBFD] max-md:bg-[var(--brand-bg,#2E7D32)] text-[#1D1D1F] font-sans antialiased">
-      <header className="absolute inset-x-0 top-0 z-30 text-white md:static md:text-[#1D1D1F] md:border-b md:border-[#000000]/5 md:bg-[#FBFBFD]">
-        <div className="bg-black text-white text-center text-[11px] sm:text-xs font-medium tracking-wide py-1.5 px-4 sm:px-6 leading-snug pt-[calc(0.375rem+env(safe-area-inset-top))] md:pt-1.5">
-          <span>Entregas diarias en Maldonado y Punta del Este</span>
-        </div>
-        <div className="max-w-[1440px] mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="font-semibold text-sm min-[420px]:text-base sm:text-lg tracking-tight"><BrandName onDark /></Link>
-          <SiteNavLinks />
-          <div className="flex items-center gap-3">
-            <WholesaleAccess glass />
-            <CartButton glass />
-            <MobileNavMenu glass />
-          </div>
-        </div>
-      </header>
+      {/* Shared storefront header; on phones it floats over the full-bleed product photo */}
+      <SiteHeader phoneOverlay />
 
       <main className="max-md:bg-[#FBFBFD] max-w-[1440px] mx-auto px-6 pt-10 pb-0 md:py-16 grid grid-cols-1 md:grid-cols-2 gap-0 md:gap-16 items-start">
         {/* Mobile hero: full-bleed image, vertical gradient overlay, product info on top of it */}
