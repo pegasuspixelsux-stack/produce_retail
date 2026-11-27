@@ -100,7 +100,7 @@ export default async function ItemPage({ params }: Props) {
       <main className="max-md:bg-[#FBFBFD] max-w-[1440px] mx-auto px-6 pt-3 pb-0 md:py-16 grid grid-cols-1 md:grid-cols-2 gap-0 md:gap-16 items-start">
         {/* Phones: the photo in a rounded square box (swipe or arrows for the previous / next product), info below it */}
         <SwipeSection prevHref={prevHref} nextHref={nextHref} className="md:hidden -mx-3">
-          <div className="relative aspect-square rounded-3xl overflow-hidden bg-[#E5E5EA] shadow-lg shadow-black/20">
+          <div className="keep-colors relative aspect-square rounded-3xl overflow-hidden bg-[#E5E5EA] shadow-lg shadow-black/20">
             {photo && (
               <PropertyImage
                 src={photo}

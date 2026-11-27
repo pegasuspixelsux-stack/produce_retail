@@ -63,11 +63,12 @@ export default function SiteHeader({
     <>
       {/* --- PHONES --- */}
       <header
+        data-store-ui
         className={`md:hidden fixed inset-x-0 top-0 z-50 backdrop-blur-md transition-[background-color] duration-300 ${
           scrolled ? 'bg-[color-mix(in_srgb,var(--brand-bg,#2E7D32)_55%,rgb(0_0_0/0.85))]' : 'bg-transparent'
         }`}
       >
-        <div className="bg-black text-white text-center text-[11px] font-medium tracking-wide py-1.5 px-4 leading-snug pt-[calc(0.375rem+env(safe-area-inset-top))]">
+        <div className="keep-colors bg-black text-white text-center text-[11px] font-medium tracking-wide py-1.5 px-4 leading-snug pt-[calc(0.375rem+env(safe-area-inset-top))]">
           <span>{STRIPE}</span>
         </div>
         <div className="h-14 px-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
@@ -81,6 +82,7 @@ export default function SiteHeader({
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent(OPEN_CLIENT_LOGIN))}
+                data-invert
                 className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#2E7D32] px-4 h-9 text-sm font-semibold whitespace-nowrap shadow-sm active:scale-95 transition"
               >
                 <KeyRound className="w-4 h-4" />
@@ -103,11 +105,12 @@ export default function SiteHeader({
 
       {/* --- DESKTOP --- */}
       <header
+        data-store-ui
         className={`hidden md:block z-50 text-white [&_nav]:!text-white [&_nav_a:hover]:!text-white/80 ${
           desktopOverlay ? 'absolute inset-x-0 top-0' : `sticky top-0 ${STORE_BG}`
         }`}
       >
-        <div className="bg-black text-white text-center text-[11px] sm:text-xs font-medium tracking-wide py-1.5 px-4 sm:px-6 leading-snug">
+        <div className="keep-colors bg-black text-white text-center text-[11px] sm:text-xs font-medium tracking-wide py-1.5 px-4 sm:px-6 leading-snug">
           <span>{STRIPE}</span>
         </div>
         <div className="max-w-[1440px] mx-auto px-6 h-16 flex items-center justify-between">

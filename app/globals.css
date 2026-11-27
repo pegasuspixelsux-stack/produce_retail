@@ -166,3 +166,122 @@ html:has([data-store-page]) body {
     padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
   }
 }
+
+/* ============================================================================================
+   THEMES (footer picker, src/components/ThemeSelector.tsx). The default, with no data-theme, is
+   the green theme. Pages are written in the green theme's classes; the rules below re-colour them.
+   Markers used in the markup:
+     [data-store-page] / [data-store-ui]  storefront areas that follow the theme
+     .keep-colors                         things over photos or on solid colour (keep their own colours)
+     [data-invert]                        white pills on the dark page; in the light theme they turn accent
+   ============================================================================================ */
+:root {
+  --accent: #2e7d32;
+}
+
+/* ---- Red: the same dark look in red ---- */
+html[data-theme="red"] {
+  --brand-bg: #b3261e !important;
+  --accent: #c62828;
+}
+html[data-theme="red"] [class*="bg-[#2E7D32]"] {
+  background-color: #c62828 !important;
+}
+html[data-theme="red"] [class*="hover:bg-[#256628]"]:hover {
+  background-color: #a61b1b !important;
+}
+html[data-theme="red"] [class*="text-[#2E7D32]"],
+html[data-theme="red"] [class*="text-[#14532D]"] {
+  color: #b71c1c !important;
+}
+html[data-theme="red"] [class*="border-[#2E7D32]"] {
+  border-color: #c62828 !important;
+}
+html[data-theme="red"] [class*="from-[#14532D]"] {
+  background-image: linear-gradient(to bottom, #7f1d1d, #e53935) !important;
+}
+
+/* ---- Light: light page, dark text, accent-coloured buttons ---- */
+html[data-theme="light"],
+html[data-theme="light"] body {
+  background: #f4f5f1 !important;
+}
+/* page backgrounds (the dark store green) and the scrolled phone header */
+html[data-theme="light"] [class*="65%,black)]"] {
+  background: #f4f5f1 !important;
+}
+html[data-theme="light"] [class*="rgb(0_0_0/0.85))]"] {
+  background: rgb(244 245 241 / 0.9) !important;
+}
+/* white text -> dark, faded white -> grey (not over photos, not on solid-colour buttons) */
+html[data-theme="light"] :is([data-store-page], [data-store-ui])[class*="text-white"],
+html[data-theme="light"]
+  :is([data-store-page], [data-store-ui])
+  [class*="text-white"]:not(.keep-colors, .keep-colors *, [data-invert], [class*="bg-[#"], [class*="from-[#"], [class*="bg-black"]:not([class*="backdrop-blur-3xl"])) {
+  color: #1d1d1f !important;
+}
+html[data-theme="light"]
+  :is([data-store-page], [data-store-ui])
+  [class*="text-white/"]:not(.keep-colors, .keep-colors *, [data-invert], [class*="bg-[#"], [class*="from-[#"], [class*="bg-black"]:not([class*="backdrop-blur-3xl"])) {
+  color: #515154 !important;
+}
+html[data-theme="light"] [data-store-ui] nav {
+  color: #1d1d1f !important;
+}
+html[data-theme="light"] [data-store-ui] nav a:hover {
+  color: #515154 !important;
+}
+/* borders: faint white -> faint dark; solid white (active tab, outline button) -> dark */
+html[data-theme="light"] :is([data-store-page], [data-store-ui]) [class*="border-white/"]:not(.keep-colors, .keep-colors *) {
+  border-color: rgb(0 0 0 / 0.12) !important;
+}
+html[data-theme="light"] :is([data-store-page], [data-store-ui]) [class~="border-white"]:not(.keep-colors, .keep-colors *) {
+  border-color: #1d1d1f !important;
+}
+/* dark glass (bottom nav, list rows, layout selector, pagination) -> light glass */
+html[data-theme="light"] [class*="bg-black/30"][class*="backdrop-blur-3xl"]:not(.keep-colors, .keep-colors *) {
+  background-color: rgb(255 255 255 / 0.8) !important;
+}
+/* see-through search bar -> white field */
+html[data-theme="light"] :is([data-store-page], [data-store-ui]) [class*="bg-white/25"] {
+  background-color: #fff !important;
+}
+html[data-theme="light"] [class*="placeholder:text-white"]::placeholder {
+  color: #86868b !important;
+}
+html[data-theme="light"] [class*="[&::-webkit-search-cancel-button]:invert"]::-webkit-search-cancel-button {
+  filter: none !important;
+}
+/* white pills (Acceso Mayorista, badges) -> accent with white text */
+html[data-theme="light"] [data-invert] {
+  background: var(--accent) !important;
+  color: #fff !important;
+}
+/* brand-green bands behind sections (product page) -> plain page */
+html[data-theme="light"] :is([data-store-page], [data-store-ui]) [class*="md:bg-[var(--brand-bg"] {
+  background: transparent !important;
+}
+/* sections that flip dark text to white on green keep their dark text */
+html[data-theme="light"] .on-green,
+html[data-theme="light"] .on-green-md,
+html[data-theme="light"] .on-green [class*="text-[#1D1D1F]"],
+html[data-theme="light"] .on-green-md [class*="text-[#1D1D1F]"],
+html[data-theme="light"] .on-green [class*="text-green-700"],
+html[data-theme="light"] .on-green-md [class*="text-green-700"] {
+  color: #1d1d1f !important;
+}
+html[data-theme="light"] .on-green [class*="text-[#515154]"],
+html[data-theme="light"] .on-green-md [class*="text-[#515154]"] {
+  color: #515154 !important;
+}
+html[data-theme="light"] .on-green [class*="border-[#000000]/10"],
+html[data-theme="light"] .on-green [class*="border-black/"],
+html[data-theme="light"] .on-green-md [class*="border-[#000000]/10"],
+html[data-theme="light"] .on-green-md [class*="border-black/"] {
+  border-color: rgb(0 0 0 / 0.1) !important;
+}
+html[data-theme="light"] .on-green li span[class*="bg-[#2E7D32]"],
+html[data-theme="light"] .on-green-md li span[class*="bg-[#2E7D32]"] {
+  background: var(--accent) !important;
+  color: #fff !important;
+}

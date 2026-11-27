@@ -44,7 +44,7 @@ const HERO_BTN_SECONDARY =
 /** Dashed box shown where the hero image goes until one is uploaded in Ajustes. */
 function HeroImagePlaceholder() {
   return (
-    <div aria-hidden="true" className="w-full h-full rounded-2xl md:rounded-3xl border-2 border-dashed border-white/50 bg-white/10 flex flex-col items-center justify-center gap-2 text-white/80">
+    <div aria-hidden="true" className="keep-colors w-full h-full rounded-2xl md:rounded-3xl border-2 border-dashed border-white/50 bg-white/10 flex flex-col items-center justify-center gap-2 text-white/80">
       <ImageIcon className="w-12 h-12" />
       <span className="text-xs font-semibold tracking-[0.18em] uppercase">Imagen de portada</span>
     </div>
@@ -181,8 +181,7 @@ export default function HomePage({
             className="w-full mb-0 bg-white/25 backdrop-blur-md rounded-2xl shadow-lg border border-white/20 p-3 flex flex-col gap-3"
           >
             <div className="flex items-center gap-2 pl-3">
-              <Search className="hidden md:block w-5 h-5 text-white shrink-0" />
-              <input
+                            <input
                 id="home-search"
                 type="search"
                 value={query}
@@ -194,10 +193,9 @@ export default function HomePage({
               <button
                 type="submit"
                 aria-label="Buscar"
-                className="shrink-0 bg-white text-[#14532D] text-xs font-semibold w-11 h-11 md:w-auto md:h-auto md:px-6 md:py-3 rounded-full shadow-md shadow-black/20 hover:bg-white/90 active:scale-95 transition-all flex items-center justify-center"
+                className="shrink-0 w-11 h-11 rounded-full text-white hover:bg-white/15 active:scale-90 transition flex items-center justify-center"
               >
-                <Search className="w-5 h-5 md:hidden [stroke-width:2.5]" />
-                <span className="hidden md:inline">Buscar</span>
+                <Search className="w-5 h-5 [stroke-width:2.5]" />
               </button>
             </div>
           </form>

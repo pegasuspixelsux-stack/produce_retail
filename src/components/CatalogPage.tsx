@@ -192,7 +192,6 @@ const activeFilters =
     document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const soft = 'bg-[#F5F5F7]'; // light controls on the dark green page
   return (
     <div data-store-page={embedded ? undefined : true} className={`${embedded ? 'relative z-10' : `min-h-screen ${STORE_BG}`} text-white selection:bg-[#000000] selection:text-[#FFFFFF] font-sans antialiased`}>
       {/* Shared storefront header (same as the homepage) */}
@@ -209,7 +208,7 @@ const activeFilters =
             <div className="flex items-center gap-2">
               <Link
                 href="/favoritos"
-                className={`h-9 px-4 rounded-full ${soft} text-[#1D1D1F] text-sm font-medium inline-flex items-center gap-2 hover:bg-[#F5F5F7] active:scale-95 transition`}
+                className="h-9 px-4 rounded-full border border-white/15 bg-black/30 backdrop-blur-3xl backdrop-saturate-150 text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-black/40 active:scale-95 transition"
               >
                 <Heart className="w-4 h-4" />
                 Favoritos
@@ -224,7 +223,7 @@ const activeFilters =
                 onClick={signOutClient}
                 aria-label="Cerrar sesión"
                 title="Cerrar sesión"
-                className={`w-9 h-9 shrink-0 rounded-full ${soft} text-[#1D1D1F] flex items-center justify-center hover:bg-[#F5F5F7] active:scale-95 transition`}
+                className="w-9 h-9 shrink-0 rounded-full border border-white/15 bg-black/30 backdrop-blur-3xl backdrop-saturate-150 text-white flex items-center justify-center hover:bg-black/40 active:scale-95 transition"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -259,7 +258,7 @@ const activeFilters =
                 onClick={() => setFiltersOpen((o) => !o)}
                 aria-expanded={filtersOpen}
                 aria-controls="advanced-filters"
-                className={`md:hidden shrink-0 relative w-11 h-11 rounded-full ${soft} text-[#1D1D1F] flex items-center justify-center`}
+                className="md:hidden shrink-0 relative w-11 h-11 rounded-full border border-white/15 bg-black/30 backdrop-blur-3xl backdrop-saturate-150 text-white flex items-center justify-center"
                 aria-label="Mostrar filtros"
               >
                 <SlidersHorizontal className="w-4 h-4" />
@@ -396,7 +395,7 @@ const activeFilters =
                 );
               })}
             </div>
-            <div role="group" aria-label="Diseño de la lista" className={`md:hidden shrink-0 inline-flex rounded-full ${soft} text-[#1D1D1F] p-0.5`}>
+            <div role="group" aria-label="Diseño de la lista" className="md:hidden shrink-0 inline-flex rounded-full border border-white/15 bg-black/30 backdrop-blur-3xl backdrop-saturate-150 shadow-xl shadow-black/15 p-0.5">
               {([
                 ['one', Square, '1 columna'],
                 ['two', LayoutGrid, '2 columnas'],
@@ -409,11 +408,11 @@ const activeFilters =
                   aria-pressed={layout === value}
                   aria-label={label}
                   title={label}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-                    layout === value ? 'bg-[#2E7D32] text-white' : 'text-[#515154] hover:bg-[#F5F5F7]'
+                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors active:scale-90 ${
+                    layout === value ? 'text-white' : 'text-white/60 hover:text-white'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className={`w-4 h-4 transition-transform duration-200 ${layout === value ? 'scale-110 [stroke-width:2.6]' : ''}`} />
                 </button>
               ))}
             </div>
@@ -448,7 +447,7 @@ const activeFilters =
             <div key={prop.id}>
             <div className={layout === 'list' ? 'hidden md:block' : ''}>
             <div
-              className={`group relative ${layout === 'one' ? 'aspect-[4/3] md:aspect-square' : 'aspect-square'} rounded-2xl overflow-hidden bg-black/30 flex flex-col justify-end p-3 md:p-5 shadow-lg shadow-black/25 transition-[transform,box-shadow] duration-300 ease-out hover:scale-[1.03] hover:shadow-2xl hover:shadow-black/35 hover:z-10 active:scale-[0.98]`}
+              className={`keep-colors group relative ${layout === 'one' ? 'aspect-[4/3] md:aspect-square' : 'aspect-square'} rounded-2xl overflow-hidden bg-black/30 flex flex-col justify-end p-3 md:p-5 shadow-lg shadow-black/25 transition-[transform,box-shadow] duration-300 ease-out hover:scale-[1.03] hover:shadow-2xl hover:shadow-black/35 hover:z-10 active:scale-[0.98]`}
             >
               <div className={`absolute inset-0 transition-transform duration-700 group-hover:scale-105 ${prop.inStock === false ? 'opacity-50 grayscale' : ''}`}>
                 <PropertyImage
@@ -465,7 +464,7 @@ const activeFilters =
 
               {/* Top left: favourite (and the "Sin stock" badge); top right: add to cart */}
               <div className="absolute top-3 left-3 md:top-5 md:left-5 z-10 flex flex-wrap items-center gap-1.5">
-                {typeof prop.id === 'string' && <FavoriteButton productId={prop.id} title={prop.title} className="w-8 h-8" />}
+                {typeof prop.id === 'string' && <FavoriteButton glass productId={prop.id} title={prop.title} className="w-8 h-8" />}
                 {prop.inStock === false && (
                   <span className="bg-black/80 text-white text-[10px] md:text-xs font-semibold px-2 md:px-3 py-1 rounded-full">Sin stock</span>
                 )}
@@ -503,7 +502,7 @@ const activeFilters =
             </div>
             </div>
             {layout === 'list' && (
-              <div className={`md:hidden flex items-center gap-3 overflow-hidden rounded-2xl ${soft} text-[#1D1D1F] pr-2.5 shadow-lg shadow-black/25 transition-transform duration-300 ease-out hover:scale-[1.02] active:scale-[0.98]`}>
+              <div className={`md:hidden flex items-center gap-3 overflow-hidden rounded-2xl border border-white/15 bg-black/30 backdrop-blur-3xl backdrop-saturate-150 text-white pr-2.5 shadow-lg shadow-black/25 transition-transform duration-300 ease-out hover:scale-[1.02] active:scale-[0.98]`}>
                 <div className="relative shrink-0">
                   {prop.href ? (
                     <Link
@@ -519,22 +518,22 @@ const activeFilters =
                     </div>
                   )}
                   {typeof prop.id === 'string' && (
-                    <FavoriteButton productId={prop.id} title={prop.title} className="absolute top-2 left-2 z-10 w-8 h-8" />
+                    <FavoriteButton glass productId={prop.id} title={prop.title} className="absolute top-2 left-2 z-10 w-8 h-8" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold leading-tight truncate">{prop.href ? <Link href={prop.href}>{prop.title}</Link> : prop.title}</p>
                   {/* Row 2: units per case · price per unit · price per case */}
                   {soldOut ? (
-                    <p className="text-xs font-semibold text-[#515154] mt-1">Sin stock</p>
+                    <p className="text-xs font-semibold text-white/70 mt-1">Sin stock</p>
                   ) : (
                     <p className="text-xs mt-1 truncate whitespace-nowrap">
-                      {card.units && <span className="text-[#515154]">{card.units}</span>}
+                      {card.units && <span className="text-white/70">{card.units}</span>}
                       {card.prices.map((line, i) => (
                         <Fragment key={line.label || 'price'}>
-                          {(card.units || i > 0) && <span className="text-[#86868B] mx-1">·</span>}
+                          {(card.units || i > 0) && <span className="text-white/40 mx-1">·</span>}
                           <span className="font-semibold text-sm">{line.price}</span>
-                          <span className="text-[#515154]">{line.label}</span>
+                          <span className="text-white/70">{line.label}</span>
                         </Fragment>
                       ))}
                     </p>
@@ -569,7 +568,7 @@ const activeFilters =
                 setPageSize(Number(e.target.value));
                 setPage(1);
               }}
-              className="h-10 rounded-full bg-[#F5F5F7] px-4 text-sm font-medium text-[#1D1D1F] outline-none"
+              className="h-10 rounded-full border border-white/15 bg-black/30 backdrop-blur-3xl backdrop-saturate-150 px-4 text-sm font-medium text-white outline-none [&>option]:text-[#1D1D1F]"
             >
               {PAGE_SIZES.map((n) => (
                 <option key={n} value={n}>{n} productos</option>
@@ -579,18 +578,19 @@ const activeFilters =
         )}
 
         {totalPages > 1 && (
-          <nav aria-label="Páginas del catálogo" className="mt-8 flex flex-wrap items-center justify-center gap-2 text-[#1D1D1F]">
+          <nav aria-label="Páginas del catálogo" className="mt-8 mx-auto w-fit max-w-full flex flex-wrap items-center justify-center gap-0.5 rounded-full border border-white/15 bg-black/30 backdrop-blur-3xl backdrop-saturate-150 shadow-xl shadow-black/15 p-1.5 text-white/70">
             <button
               type="button"
               onClick={() => goToPage(currentPage - 1)}
               disabled={currentPage === 1}
-              className={`h-11 px-4 rounded-full ${soft} text-sm font-medium hover:bg-[#F5F5F7] disabled:opacity-40 transition-colors`}
+              aria-label="Página anterior"
+              className="h-11 px-3 md:px-4 rounded-full text-sm font-medium hover:text-white disabled:opacity-40 active:scale-90 transition"
             >
-              ← Anterior
+              ← <span className="hidden md:inline">Anterior</span>
             </button>
             {pageNumbers(currentPage, totalPages).map((n, i) =>
               n === null ? (
-                <span key={`gap-${i}`} aria-hidden="true" className="px-1 text-[#86868B]">…</span>
+                <span key={`gap-${i}`} aria-hidden="true" className="px-1 text-white/50">…</span>
               ) : (
                 <button
                   key={n}
@@ -598,8 +598,8 @@ const activeFilters =
                   onClick={() => goToPage(n)}
                   aria-label={`Página ${n}`}
                   aria-current={n === currentPage ? 'page' : undefined}
-                  className={`h-11 min-w-11 px-3 rounded-full text-sm font-medium transition-colors ${
-                    n === currentPage ? 'bg-white text-[#2E7D32] ring-2 ring-white' : `${soft} hover:bg-[#F5F5F7]`
+                  className={`h-11 min-w-11 px-3 rounded-full text-sm transition active:scale-90 ${
+                    n === currentPage ? 'text-white font-bold scale-110 underline underline-offset-4 decoration-2' : 'font-medium hover:text-white'
                   }`}
                 >
                   {n}
@@ -610,9 +610,10 @@ const activeFilters =
               type="button"
               onClick={() => goToPage(currentPage + 1)}
               disabled={currentPage === totalPages}
-              className={`h-11 px-4 rounded-full ${soft} text-sm font-medium hover:bg-[#F5F5F7] disabled:opacity-40 transition-colors`}
+              aria-label="Página siguiente"
+              className="h-11 px-3 md:px-4 rounded-full text-sm font-medium hover:text-white disabled:opacity-40 active:scale-90 transition"
             >
-              Siguiente →
+              <span className="hidden md:inline">Siguiente</span> →
             </button>
           </nav>
         )}

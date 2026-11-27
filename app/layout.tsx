@@ -7,6 +7,7 @@ import { CartProvider } from "@/src/context/CartContext";
 import { BusinessProvider } from "@/src/context/BusinessContext";
 import { getBusinessSettings } from "@/src/services/businessService";
 import BottomNav from "@/src/components/BottomNav";
+import { THEME_BOOT_SCRIPT } from "@/src/components/ThemeSelector";
 import { SHARE_DESCRIPTION, SHARE_IMAGE, SHARE_IMAGE_ALT, SHARE_IMAGE_HEIGHT, SHARE_IMAGE_WIDTH, SHARE_TITLE, SITE_DESCRIPTION, SITE_TITLE } from "@/src/lib/siteMeta";
 
 const geistSans = Geist({
@@ -84,7 +85,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="es-UY"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       style={{ "--brand-bg": business.backgroundColor || "#2E7D32" } as CSSProperties}
+      // the theme boot script below may set data-theme before React hydrates
+      suppressHydrationWarning
     >
+      <head>
+        {/* Apply the visitor's saved theme (Verde / Rojo / Claro) before the first paint */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <BusinessProvider initial={business}>
           <ClientProvider>

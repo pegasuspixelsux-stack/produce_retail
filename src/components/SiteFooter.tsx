@@ -6,6 +6,7 @@ import { useBusiness } from '@/src/context/BusinessContext';
 import { useCategories } from '@/src/hooks/useCategories';
 import { socialLinks } from '@/src/components/SocialIcons';
 import { whatsappUrl } from '@/src/utils/format';
+import ThemeSelector from '@/src/components/ThemeSelector';
 import { brandOf } from '@/src/lib/siteMeta';
 
 const linkClass = 'hover:text-black hover:underline underline-offset-2 transition-colors';
@@ -139,6 +140,9 @@ export default function SiteFooter({ onGreen = true, greenDesktop = false }: { o
       {/* Bottom Bar */}
       <div className="max-w-[1440px] mx-auto pt-6 border-t border-black/10 flex flex-col md:flex-row items-center justify-between text-sm md:text-xs text-[#515154] font-light">
         <p>&copy; {new Date().getFullYear()} {brandOf(business)}. Todos los derechos reservados.</p>
+        <div className="mt-4 md:mt-0">
+          <ThemeSelector />
+        </div>
         <p className="mt-4 md:mt-0">
           Plataforma creada por{' '}
           <a

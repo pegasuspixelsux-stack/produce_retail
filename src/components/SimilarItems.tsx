@@ -35,10 +35,10 @@ export default function SimilarItems({ title, items, embedded = false }: { title
       <div className="flex items-end justify-between mb-6">
         <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">{title}</h2>
         <div className="hidden md:flex gap-2">
-          <button type="button" onClick={() => scroll(-1)} aria-label="Desplazar a la izquierda" className="w-10 h-10 rounded-full bg-white border border-[#000000]/5 flex items-center justify-center hover:bg-[#F5F5F7]">
+          <button type="button" onClick={() => scroll(-1)} aria-label="Desplazar a la izquierda" className="w-10 h-10 rounded-full border border-white/15 bg-black/30 backdrop-blur-3xl backdrop-saturate-150 text-white flex items-center justify-center hover:bg-black/40">
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <button type="button" onClick={() => scroll(1)} aria-label="Desplazar a la derecha" className="w-10 h-10 rounded-full bg-white border border-[#000000]/5 flex items-center justify-center hover:bg-[#F5F5F7]">
+          <button type="button" onClick={() => scroll(1)} aria-label="Desplazar a la derecha" className="w-10 h-10 rounded-full border border-white/15 bg-black/30 backdrop-blur-3xl backdrop-saturate-150 text-white flex items-center justify-center hover:bg-black/40">
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
@@ -54,7 +54,7 @@ export default function SimilarItems({ title, items, embedded = false }: { title
                 ? 'w-[calc((100%-12px)/2*0.75)] md:w-[calc((100%-48px)/3*0.75)] lg:w-[calc((100%-72px)/4*0.75)]' // 3/4 of a catalog grid card
                 : 'w-[60%] sm:w-[40%] md:w-[28%] lg:w-[22%]'
             }`}>
-            <Link href={`/productos/${item.id}`} className="group relative block aspect-square rounded-2xl overflow-hidden bg-[#E5E5EA]">
+            <Link href={`/productos/${item.id}`} className="keep-colors group relative block aspect-square rounded-2xl overflow-hidden bg-[#E5E5EA]">
               <PropertyImage
                 src={item.image}
                 alt={item.title}
@@ -66,7 +66,7 @@ export default function SimilarItems({ title, items, embedded = false }: { title
               {!item.inStock && (
                 <span className="absolute top-3 left-3 bg-black/80 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full">Sin stock</span>
               )}
-              <FavoriteButton productId={item.id} title={item.title} className="absolute top-3 right-3 z-10 w-8 h-8" />
+              <FavoriteButton glass productId={item.id} title={item.title} className="absolute top-3 right-3 z-10 w-8 h-8" />
               {/* Text inside the card, over the photo */}
               <div className="absolute inset-x-0 bottom-0 p-3 md:p-4 text-white">
                 <h3 className="text-sm md:text-base font-semibold tracking-tight leading-tight line-clamp-2">{item.title}</h3>

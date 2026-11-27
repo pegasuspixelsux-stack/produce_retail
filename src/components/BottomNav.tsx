@@ -56,6 +56,7 @@ export default function BottomNav() {
   return (
     <nav
       ref={navRef}
+      data-store-ui={onGreen ? true : undefined}
       aria-label="Navegación de la app"
       className={`app-bottom-nav fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 gap-1 rounded-full border backdrop-blur-3xl backdrop-saturate-150 p-1.5 shadow-xl shadow-black/15 ${
         onGreen ? 'border-white/15 bg-black/30' : 'border-[#000000]/10 bg-white/55'
@@ -81,6 +82,7 @@ export default function BottomNav() {
           <ShoppingCart className={icon(false)} aria-hidden="true" />
           {count > 0 && (
             <span
+              data-invert={onGreen ? true : undefined}
               className={`absolute -top-2 -right-2.5 min-w-4 h-4 px-1 rounded-full text-[10px] font-semibold flex items-center justify-center ${
                 onGreen ? 'bg-white text-[#2E7D32]' : 'bg-[#2E7D32] text-white'
               }`}
@@ -104,6 +106,7 @@ export default function BottomNav() {
           {signedIn && (
             <span
               aria-hidden="true"
+              data-invert={onGreen ? true : undefined}
               className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ${
                 onGreen ? 'bg-white ring-black/30' : 'bg-[#2E7D32] ring-white'
               }`}

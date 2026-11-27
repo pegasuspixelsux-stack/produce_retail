@@ -13,10 +13,13 @@ export default function FavoriteButton({
   productId,
   title,
   className = '',
+  glass = false,
 }: {
   productId: string;
   title: string;
   className?: string;
+  /** Dark glass with a white heart (as the bottom nav), for the green store pages; default is a white circle. */
+  glass?: boolean;
 }) {
   const { client, favorites, toggleFavorite } = useClient();
   const [busy, setBusy] = useState(false);
@@ -49,9 +52,11 @@ export default function FavoriteButton({
       aria-pressed={on}
       aria-label={on ? `Quitar ${title} de favoritos` : `Agregar ${title} a favoritos`}
       title={failed ? 'No se pudo guardar. Probá de nuevo.' : on ? 'Quitar de favoritos' : client ? 'Agregar a favoritos' : 'Ingresá como cliente para guardar favoritos'}
-      className={`flex items-center justify-center rounded-full bg-white shadow-sm hover:bg-[#F5F5F7] active:scale-95 transition disabled:opacity-60 ${className}`}
+      className={`flex items-center justify-center rounded-full shadow-sm active:scale-95 transition disabled:opacity-60 ${
+        glass ? 'border border-white/15 bg-black/30 backdrop-blur-3xl backdrop-saturate-150 hover:bg-black/40' : 'bg-white hover:bg-[#F5F5F7]'
+      } ${className}`}
     >
-      <Heart className={`w-4 h-4 ${on ? 'fill-red-500 text-red-500' : failed ? 'text-red-600' : 'text-black'}`} />
+      <Heart className={`w-4 h-4 ${on ? 'fill-red-500 text-red-500' : failed ? 'text-red-600' : glass ? 'text-white' : 'text-black'}`} />
     </button>
   );
 }
