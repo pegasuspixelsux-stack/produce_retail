@@ -88,7 +88,7 @@ export default function FavoritesPage() {
   const change = (id: string, delta: number) => setQty((q) => ({ ...q, [id]: Math.max(1, (q[id] ?? 1) + delta) }));
 
   return (
-    <div className="min-h-screen bg-[#FBFBFD] max-md:bg-[var(--brand-bg,#2E7D32)] text-[#1D1D1F] font-sans antialiased flex flex-col">
+    <div data-store-page className="min-h-screen bg-[#FBFBFD] max-md:bg-[color-mix(in_srgb,var(--brand-bg,#2E7D32)_65%,black)] text-[#1D1D1F] font-sans antialiased flex flex-col">
       <SiteHeader />
 
       <main className="flex-1 w-full max-w-3xl mx-auto px-6 max-md:px-0 py-10 max-md:py-3 md:py-14">
