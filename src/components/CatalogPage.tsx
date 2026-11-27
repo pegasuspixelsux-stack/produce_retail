@@ -206,7 +206,7 @@ const activeFilters =
 
   const soft = embedded ? 'bg-[#F5F5F7]' : 'bg-white'; // controls sit on a white section when embedded
   return (
-    <div className={`${embedded ? 'bg-white rounded-t-3xl -mt-6 relative z-10' : 'min-h-screen bg-[#FBFBFD] max-md:bg-[var(--brand-bg,#2E7D32)]'} text-[#1D1D1F] selection:bg-[#000000] selection:text-[#FFFFFF] font-sans antialiased`}>
+    <div className={`${embedded ? 'bg-white rounded-t-3xl -mt-6 max-md:mt-0 relative z-10' : 'min-h-screen bg-[#FBFBFD] max-md:bg-[var(--brand-bg,#2E7D32)]'} text-[#1D1D1F] selection:bg-[#000000] selection:text-[#FFFFFF] font-sans antialiased`}>
       {/* --- NAVIGATION --- */}
       {!embedded && <header className={`sticky top-0 z-50 transition-[background-color,backdrop-filter] duration-300 ${scrolled ? 'max-md:bg-[color-mix(in_srgb,var(--brand-bg,#2E7D32)_80%,transparent)] md:bg-[#FBFBFD]/80 backdrop-blur-md' : 'bg-transparent'}`}>
         <div className="bg-[#2E7D32] text-white text-center text-[11px] sm:text-xs font-medium tracking-wide py-1.5 px-4 sm:px-6 leading-snug">
@@ -224,7 +224,7 @@ const activeFilters =
       </header>}
 
       {/* --- ALL PRODUCTS: 4-column grid --- */}
-      <section id="catalog" className={`pt-4 md:pt-6 pb-12 px-3 md:px-6 max-w-[1440px] mx-auto scroll-mt-32 ${embedded ? '' : 'bg-[#ECECF1] rounded-3xl max-md:mt-3 max-md:mb-2 md:mt-4 md:w-[calc(100%-3rem)]'}`}>
+      <section id="catalog" className={`pt-4 md:pt-6 pb-12 px-3 md:px-6 max-w-[1440px] mx-auto scroll-mt-32 ${embedded ? 'max-md:pt-0' : 'bg-[#ECECF1] rounded-3xl max-md:mt-3 max-md:mb-2 md:mt-4 md:w-[calc(100%-3rem)]'}`}>
         {/* Signed-in customer: greeting with their favorites and a log-out button, above the search */}
         {client && level && (
           <div className="mb-5 flex flex-col items-center gap-2 text-center md:flex-row md:justify-between md:text-left">
@@ -393,8 +393,8 @@ const activeFilters =
         </div>}
 
         {/* Category buttons (and, on phones, the layout selector) */}
-        <div className="mb-6">
-          <div className={`flex items-center gap-2 ${leading ? 'max-md:flex-col max-md:items-stretch md:gap-4' : ''}`}>
+        <div className="mb-6 max-md:mb-3">
+          <div className={`flex items-center gap-2 ${leading ? 'max-md:flex-col max-md:items-stretch max-md:gap-3 md:gap-4' : ''}`}>
             {leading && <div className="md:w-1/2 md:shrink-0 md:order-2">{leading}</div>}
             {/* Phones: pills and layout selector share one row (the search bar sits above); desktop ignores this wrapper */}
             <div className="flex flex-1 min-w-0 items-center gap-2 md:contents">
@@ -445,9 +445,9 @@ const activeFilters =
           </div>
         </div>
 
-        {gridTitle && <h2 className="mb-6 text-2xl md:text-3xl font-semibold tracking-tight">{gridTitle}</h2>}
+        {gridTitle && <h2 className="mb-6 max-md:mb-3 text-2xl md:text-3xl font-semibold tracking-tight">{gridTitle}</h2>}
 
-        <div className={`grid ${layout === 'two' ? 'grid-cols-2' : 'grid-cols-1'} md:grid-cols-3 lg:grid-cols-4 ${layout === 'list' ? 'gap-2' : 'gap-3'} md:gap-6`}>
+        <div className={`grid ${layout === 'two' ? 'grid-cols-2' : 'grid-cols-1'} md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6`}>
           {filtered.length === 0 && (
             <div className="col-span-full text-center text-[#515154] text-sm py-16">
               <p>No hay productos que coincidan con tu búsqueda.</p>
@@ -633,7 +633,7 @@ const activeFilters =
           </nav>
         )}
 
-        {afterGrid && <div className="mt-10">{afterGrid}</div>}
+        {afterGrid && <div className="mt-10 max-md:mt-3">{afterGrid}</div>}
 
         {!embedded && filtered.length > 0 && (
           <div className="mt-10 grid grid-cols-1 md:grid-cols-3 items-center gap-4 text-sm">

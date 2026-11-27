@@ -40,6 +40,10 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*"],
   // Don't advertise the framework in a response header.
   poweredByHeader: false,
+  // Pin the project root to this folder, so a stray lockfile in a parent folder isn't picked up.
+  turbopack: {
+    root: import.meta.dirname,
+  },
   // The old URLs (bookmarks, links already sent to customers) keep working.
   async redirects() {
     return [

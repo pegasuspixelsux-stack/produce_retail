@@ -70,7 +70,9 @@ const FAQ: { q: string; a: string }[] = [
  * "Quiénes somos", "Preguntas frecuentes" and "Solicite su Acceso Mayorista" (with the enrollment form),
  * shared by the homepage and the catalog. On phones each section collapses.
  */
-export default function InfoSections() {
+/** `onGreen` (default): on phones these sections sit on the green page background, so their dark text turns white. */
+export default function InfoSections({ onGreen = true }: { onGreen?: boolean } = {}) {
+  const green = onGreen ? 'on-green ' : '';
   // Wholesale (mayorista) enrollment form in the contact section.
   const [wholesale, setWholesale] = useState({
     business: '',
@@ -149,7 +151,7 @@ export default function InfoSections() {
   return (
     <>
       {/* --- WHO WE ARE --- */}
-      <section id="vision" className={`on-green on-green-md pt-0 ${openVision ? 'pb-14' : 'pb-0'} md:py-28 md:bg-[var(--brand-bg,#2E7D32)] max-md:px-6 max-md:max-w-[1440px] max-md:mx-auto max-md:mt-2 max-md:py-1`}>
+      <section id="vision" className={`${green}on-green-md pt-0 ${openVision ? 'pb-14' : 'pb-0'} md:py-28 md:bg-[var(--brand-bg,#2E7D32)] max-md:px-6 max-md:max-w-[1440px] max-md:mx-auto max-md:mt-3 max-md:py-1`}>
         <div className="md:max-w-[1440px] md:mx-auto md:px-6 grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center">
           <div className="md:space-y-6 [container-type:inline-size]">
             <h2 className="hidden md:block text-xs uppercase tracking-widest text-[#515154] font-semibold">Quiénes somos</h2>
@@ -194,7 +196,7 @@ export default function InfoSections() {
       </section>
 
       {/* --- FAQ: 10 questions. Phones: the whole section collapses, and each answer opens on tap --- */}
-      <section id="faq" className={`on-green ${openFaqSection ? 'pt-0 pb-12' : 'pb-0'} md:py-28 px-6 max-w-[1440px] mx-auto max-md:mt-2 max-md:py-1`}>
+      <section id="faq" className={`${green}${openFaqSection ? 'pt-0 pb-12' : 'pb-0'} md:py-28 px-6 max-w-[1440px] mx-auto max-md:mt-3 max-md:py-1`}>
         <button
           type="button"
           onClick={() => setOpenFaqSection((o) => !o)}
@@ -236,7 +238,7 @@ export default function InfoSections() {
       </section>
 
       {/* --- CALL TO ACTION & CONTACT FORM --- */}
-      <section id="contact" className={`on-green on-green-md ${openContact ? 'pt-0 pb-12' : 'py-0'} md:py-44 md:bg-[var(--brand-bg,#2E7D32)] max-md:bg-transparent max-md:mt-2 max-md:border-0 max-md:py-1`}>
+      <section id="contact" className={`${green}on-green-md ${openContact ? 'pt-0 pb-12' : 'py-0'} md:py-44 md:bg-[var(--brand-bg,#2E7D32)] max-md:bg-transparent max-md:mt-3 max-md:border-0 max-md:py-1`}>
         <div className="max-w-[1440px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
 
           {/* Left Column: wholesale pitch + company data */}

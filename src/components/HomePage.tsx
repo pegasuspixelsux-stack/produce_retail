@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { HomeProperty } from '@/src/lib/homeData';
 import { typeLabels } from '@/src/utils/format';
@@ -12,15 +11,15 @@ import InstallButton from '@/src/components/InstallButton';
 import SearchModal from '@/src/components/SearchModal';
 import { toBestSellers } from '@/src/utils/bestSellers';
 import CartButton from '@/src/components/CartButton';
-import { OPEN_CLIENT_LOGIN } from '@/src/components/SignInNotice';
 import WholesaleAccess from '@/src/components/WholesaleAccess';
 import CatalogPage from '@/src/components/CatalogPage';
 import SiteNavLinks from '@/src/components/SiteNavLinks';
 import MobileNavMenu from '@/src/components/MobileNavMenu';
+import { OPEN_CLIENT_LOGIN } from '@/src/components/SignInNotice';
 import { useClient } from '@/src/context/ClientContext';
 import { applyBoxFirst, applyLevel } from '@/src/utils/pricing';
 import {
-  ArrowUpRight,
+  ImageIcon,
   KeyRound,
   Search,
 } from 'lucide-react';
@@ -31,19 +30,11 @@ import { brandOf } from '@/src/lib/siteMeta';
 
 
 
-/** Hero heading / subheading styles: on phones both are as wide as the buttons (max-w-sm). */
+/** Hero heading / subheading styles: on phones both are capped at max-w-sm. */
 const HERO_HEADING_CLASS =
   'mt-4 max-md:mt-0 max-w-6xl max-md:text-center max-md:w-full max-md:max-w-sm max-md:text-[clamp(18px,calc((100vw-40px)/10.5),36px)] max-md:leading-[1.1] sm:text-4xl lg:text-5xl xl:text-6xl font-semibold tracking-tight leading-[1.1]';
 const HERO_TEXT_CLASS =
   'mt-4 max-md:mt-1.5 md:mt-3 max-w-2xl max-md:w-full max-md:max-w-sm max-md:text-center text-[17px] max-md:text-[15px] max-md:leading-[1.35] max-md:tracking-[-0.022em] md:text-base text-white/95 font-normal leading-relaxed';
-
-/** Hero buttons: dark-to-light green vertical gradient (primary) and a white outline (secondary), both with hover and press effects. */
-const HERO_BTN_BASE =
-  'inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 max-md:min-h-11 text-sm max-md:text-base max-md:tracking-[-0.022em] font-semibold transition-all duration-300 ease-out active:translate-y-0 active:scale-95';
-const HERO_BTN_PRIMARY =
-  `${HERO_BTN_BASE} group text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.35)] bg-gradient-to-b from-[#14532D] to-[#43A047] shadow-md shadow-black/25 ring-1 ring-white/30 hover:ring-white/70 hover:brightness-110 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-green-300/40 active:brightness-90`;
-const HERO_BTN_SECONDARY =
-  `${HERO_BTN_BASE} border-2 border-white bg-transparent text-white shadow-md shadow-black/25 hover:bg-white hover:text-[#14532D] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-white/30 active:bg-white/90`;
 
 export default function HomePage({
   initialProperties = [],
@@ -53,7 +44,7 @@ export default function HomePage({
 }) {
   const [baseProperties] = useState<HomeProperty[]>(initialProperties);
   // A customer who logged in with Acceso mayoristas sees their price level; everyone else sees list prices.
-  const { client, level, signOutClient } = useClient();
+  const { client, level } = useClient();
   const business = useBusiness();
   const router = useRouter();
   // Phone top nav: transparent over the hero, blurred and tinted once the page scrolls.
@@ -83,7 +74,7 @@ export default function HomePage({
   const bestSellers = useMemo(() => toBestSellers(properties), [properties]);
 
   return (
-    <div className="min-h-screen bg-[#FBFBFD] max-md:bg-[var(--brand-bg,#2E7D32)] text-[#1D1D1F] selection:bg-[#000000] selection:text-[#FFFFFF] font-sans antialiased">
+    <div className="min-h-screen bg-[#FBFBFD] max-md:bg-white text-[#1D1D1F] selection:bg-[#000000] selection:text-[#FFFFFF] font-sans antialiased">
 
       {/* --- PHONE TOP NAV: burger on the left; search and "add to home screen" on the right --- */}
       <header
@@ -94,9 +85,29 @@ export default function HomePage({
         <div className="bg-[#2E7D32] text-white text-center text-[11px] font-medium tracking-wide py-1.5 px-4 leading-snug pt-[calc(0.375rem+env(safe-area-inset-top))]">
           <span>Entregas diarias en Maldonado y Punta del Este</span>
         </div>
-        <div className="h-14 px-3 flex items-center justify-between">
-          <span className="pl-1 min-w-0 truncate font-semibold text-lg tracking-tight text-white drop-shadow">{brandOf(business)}</span>
-          <div className="flex items-center gap-2">
+        {/* Burger on the left, wholesale access in the centre, install and search on the right.
+            Over the white page the icons are dark green; once scrolled the green header bar returns them to white. */}
+        <div className={`h-14 px-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2 ${scrolled ? '' : '[&_button:not([data-nav-cta])]:!text-[#14532D] [&_button:not([data-nav-cta])]:!drop-shadow-none'}`}>
+          <div className="justify-self-start">
+            <MobileNavMenu bare align="left" />
+          </div>
+          <div className="min-w-0 flex justify-center">
+            {client && level ? (
+              <WholesaleAccess noModal />
+            ) : (
+              <button
+                type="button"
+                data-nav-cta
+                onClick={() => window.dispatchEvent(new CustomEvent(OPEN_CLIENT_LOGIN))}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#2E7D32] text-white px-4 h-9 text-sm font-semibold whitespace-nowrap shadow-sm active:scale-95 transition"
+              >
+                <KeyRound className="w-4 h-4" />
+                Acceso Mayorista
+              </button>
+            )}
+          </div>
+          <div className="justify-self-end flex items-center gap-1">
+            <InstallButton className="w-10 h-10 shrink-0 flex items-center justify-center text-white drop-shadow hover:opacity-80 active:scale-90 transition" />
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -106,8 +117,6 @@ export default function HomePage({
             >
               <Search className="w-5 h-5" />
             </button>
-            <InstallButton className="w-10 h-10 shrink-0 flex items-center justify-center text-white drop-shadow hover:opacity-80 active:scale-90 transition" />
-            <MobileNavMenu bare align="right" />
           </div>
         </div>
       </header>
@@ -130,71 +139,42 @@ export default function HomePage({
           </div>
         </div>
       </header>
-        <section data-home-hero className="relative w-full max-md:h-[calc(65svh-clamp(8px,1.5svh,16px)+5.25rem+env(safe-area-inset-top))] max-md:flex max-md:flex-col max-md:justify-center max-md:pt-[calc(5.25rem+env(safe-area-inset-top))] max-md:rounded-none overflow-hidden md:rounded-none border-0 border-[var(--brand-bg,#2E7D32)] bg-[var(--brand-bg,#2E7D32)] text-white md:flex md:items-center md:h-[80svh] md:min-h-[480px] md:pt-12 md:pb-24">
-          {/* Background photo + green overlay: phones get one flat, fully opaque green layer; wider screens get a gradient, solid on the left (behind the text) and more transparent to the right */}
+        <section data-home-hero className="relative w-full max-md:mx-3 max-md:mt-[calc(5.25rem+0.75rem+env(safe-area-inset-top))] max-md:w-auto max-md:aspect-square max-md:overflow-visible max-md:mb-3 max-md:flex max-md:flex-col max-md:justify-center max-md:rounded-3xl max-md:shadow-md max-md:shadow-black/15 overflow-hidden md:rounded-none border-0 border-[var(--brand-bg,#2E7D32)] bg-[var(--brand-bg,#2E7D32)] text-white md:flex md:items-center md:h-[80svh] md:min-h-[480px] md:pt-12 md:pb-24">
+          {/* Wider screens: background photo with a dark radial overlay behind the text. Phones: flat brand green, no photo. */}
           {business.heroImage && (
             <>
               <div aria-hidden="true" className="absolute inset-0 bg-cover bg-[position:50%_75%] hidden md:block" style={{ backgroundImage: `url(${JSON.stringify(business.heroImage)})` }} />
-              <div aria-hidden="true" className="absolute inset-0 bg-cover bg-center md:hidden" style={{ backgroundImage: `url(${JSON.stringify(business.heroImage)})` }} />
             </>
           )}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-transparent bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.65)_0%,rgba(0,0,0,0.4)_40%,transparent_75%)]"
+            className="absolute inset-0 bg-transparent md:bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.65)_0%,rgba(0,0,0,0.4)_40%,transparent_75%)]"
           />
-            <div className="relative w-full max-md:shrink-0 px-5 md:px-[max(2.5rem,calc((100%-1440px)/2+4rem))] max-md:pt-0 pt-[clamp(16px,4svh,32px)] max-md:pb-[max(12px,env(safe-area-inset-bottom))] pb-[max(clamp(16px,4svh,32px),env(safe-area-inset-bottom))] flex flex-col items-center text-center md:pt-9 md:pb-9 md:landscape:max-xl:pt-7 md:landscape:max-xl:pb-7 md:portrait:pt-7 md:portrait:pb-7">
+            <div className="relative w-full max-md:flex-1 px-5 md:px-[max(2.5rem,calc((100%-1440px)/2+4rem))] max-md:py-5 pt-[clamp(16px,4svh,32px)] pb-[max(clamp(16px,4svh,32px),env(safe-area-inset-bottom))] flex flex-col items-center text-center md:pt-9 md:pb-9 md:landscape:max-xl:pt-7 md:landscape:max-xl:pb-7 md:portrait:pt-7 md:portrait:pb-7">
             {business.heroEyebrow && (
               <span className="max-md:hidden block w-fit max-md:mt-0 md:inline-block rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase">
                 {business.heroEyebrow}
               </span>
             )}
-            {business.heroHeading && (
-              <h1 className={`${HERO_HEADING_CLASS} whitespace-pre-line`}>{business.heroHeading}</h1>
-            )}
-            {business.heroText && (
-              <p className={`${HERO_TEXT_CLASS} whitespace-pre-line`}>{business.heroText}</p>
-            )}
-            <div className="mt-[clamp(16px,4svh,32px)] max-md:mt-3 md:mt-6 flex flex-col sm:flex-row gap-3 max-md:gap-2 md:gap-2.5 max-md:w-full max-md:max-w-sm">
-              {client && level ? (
-                <div className="flex flex-col sm:flex-row gap-3 md:gap-2.5 max-md:w-full">
-                  <Link
-                    href="/productos"
-                    className={HERO_BTN_PRIMARY}
-                  >
-                    <span className="truncate max-w-56">Catálogo · {client.businessName}</span>
-                    <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={signOutClient}
-                    className={HERO_BTN_SECONDARY}
-                  >
-                    Cerrar sesión
-                  </button>
-                </div>
+            {/* Phones: the logo from Ajustes (or a placeholder until one is set) instead of the text. */}
+            <div className="md:hidden flex-1 self-stretch flex items-center justify-center">
+              {business.logo ? (
+                // eslint-disable-next-line @next/next/no-img-element -- logo URL comes from Ajustes (ImageKit), any size
+                <img src={business.logo} alt={brandOf(business)} className="w-full h-full object-contain" />
               ) : (
-              <Link
-                href="/productos"
-                onClick={(e) => {
-                  e.preventDefault();
-                  window.dispatchEvent(new CustomEvent(OPEN_CLIENT_LOGIN, { detail: { redirect: '/productos' } }));
-                }}
-                className={HERO_BTN_PRIMARY}
-              >
-                <span>Acceso al Catálogo Mayorista</span>
-                <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
-              )}
-              {!(client && level) && (
-              <a
-                href="#contact"
-                className={HERO_BTN_SECONDARY}
-              >
-                <KeyRound className="w-4 h-4" />
-                <span>Solicitar acceso mayorista</span>
-              </a>
+                <div aria-hidden="true" className="w-full h-full rounded-2xl border-2 border-dashed border-white/50 bg-white/10 flex flex-col items-center justify-center gap-2 text-white/80">
+                  <ImageIcon className="w-12 h-12" />
+                  <span className="text-xs font-semibold tracking-[0.18em] uppercase">Logo</span>
+                </div>
               )}
             </div>
+            {/* The heading stays in the page for screen readers and search engines on phones, just not drawn. */}
+            {business.heroHeading && (
+              <h1 className={`${HERO_HEADING_CLASS} whitespace-pre-line max-md:sr-only`}>{business.heroHeading}</h1>
+            )}
+            {business.heroText && (
+              <p className={`${HERO_TEXT_CLASS} whitespace-pre-line max-md:hidden`}>{business.heroText}</p>
+            )}
           </div>
         </section>
       </div>
@@ -241,9 +221,9 @@ export default function HomePage({
 
       {/* --- BODY: search, category pills and the "Más vendidos" slider. The full catalog (12 per page) lives at /productos --- */}
 
-      <InfoSections />
+      <InfoSections onGreen={false} />
 
-      <SiteFooter />
+      <SiteFooter onGreen={false} />
 
     </div>
   );
