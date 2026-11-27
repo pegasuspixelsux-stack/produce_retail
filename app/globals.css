@@ -174,6 +174,9 @@ html:has([data-store-page]) body {
      [data-store-page] / [data-store-ui]  storefront areas that follow the theme
      .keep-colors                         things over photos or on solid colour (keep their own colours)
      [data-invert]                        white pills on the dark page; in the light theme they turn accent
+   Elements with a solid colour of their own (green / black buttons, badges) keep their white text.
+   Note: an important rule here loses to an important Tailwind utility (`!text-white`, layered), so the
+   storefront markup avoids `!` utilities.
    ============================================================================================ */
 :root {
   --accent: #2e7d32;
@@ -217,12 +220,12 @@ html[data-theme="light"] [class*="rgb(0_0_0/0.85))]"] {
 html[data-theme="light"] :is([data-store-page], [data-store-ui])[class*="text-white"],
 html[data-theme="light"]
   :is([data-store-page], [data-store-ui])
-  [class*="text-white"]:not(.keep-colors, .keep-colors *, [data-invert], [class*="bg-[#"], [class*="from-[#"], [class*="bg-black"]:not([class*="backdrop-blur-3xl"])) {
+  [class*="text-white"]:not(.keep-colors, .keep-colors *, [data-invert], [class~="bg-[#2E7D32]"], [class~="bg-[#1D1D1F]"], [class~="bg-[#14532D]"], [class~="from-[#14532D]"], [class~="bg-black"], [class~="bg-black/80"], [class~="bg-black/40"]) {
   color: #1d1d1f !important;
 }
 html[data-theme="light"]
   :is([data-store-page], [data-store-ui])
-  [class*="text-white/"]:not(.keep-colors, .keep-colors *, [data-invert], [class*="bg-[#"], [class*="from-[#"], [class*="bg-black"]:not([class*="backdrop-blur-3xl"])) {
+  [class*="text-white/"]:not(.keep-colors, .keep-colors *, [data-invert], [class~="bg-[#2E7D32]"], [class~="bg-[#1D1D1F]"], [class~="bg-[#14532D]"], [class~="from-[#14532D]"], [class~="bg-black"], [class~="bg-black/80"], [class~="bg-black/40"]) {
   color: #515154 !important;
 }
 html[data-theme="light"] [data-store-ui] nav {

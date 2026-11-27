@@ -106,7 +106,7 @@ export default function SiteHeader({
       {/* --- DESKTOP --- */}
       <header
         data-store-ui
-        className={`hidden md:block z-50 text-white [&_nav]:!text-white [&_nav_a:hover]:!text-white/80 ${
+        className={`hidden md:block z-50 text-white [&_nav]:text-white [&_nav_a:hover]:text-white/80 ${
           desktopOverlay ? 'absolute inset-x-0 top-0' : `sticky top-0 ${STORE_BG}`
         }`}
       >
