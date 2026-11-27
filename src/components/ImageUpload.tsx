@@ -10,7 +10,7 @@ import {
 } from '@imagekit/next';
 import { ImagePlus, Loader2 } from 'lucide-react';
 import { auth } from '../lib/firebase';
-import { compressImageToWebP } from '../utils/imageCompressor';
+import { compressImage } from '../utils/imageCompressor';
 
 export interface UploadedImage {
   /** Public ImageKit URL of the uploaded asset. */
@@ -123,7 +123,7 @@ export default function ImageUpload({
         setProgress(0);
 
         setStatus(`${prefix}Optimizando…`);
-        const file = await compressImageToWebP(original); // WebP, under 1 MB
+        const file = await compressImage(original); // WebP (JPEG/PNG on iPhone), under 1 MB
 
         setStatus(`${prefix}Subiendo…`);
         const result = await uploadWithRetry(file);
@@ -181,7 +181,7 @@ export default function ImageUpload({
             <span>
               <span className="font-medium">Hacé clic para subir</span> o arrastrá una foto acá
             </span>
-            <span className="text-xs text-[#515154]">Se convierte automáticamente a WebP, de menos de 1 MB</span>
+            <span className="text-xs text-[#515154]">Se optimiza automáticamente a menos de 1 MB</span>
           </>
         )}
         <input

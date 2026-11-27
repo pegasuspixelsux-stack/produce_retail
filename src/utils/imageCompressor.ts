@@ -3,7 +3,7 @@ export interface CompressOptions {
   maxBytes?: number;
   /** Longest side of the output image in pixels. Default: 2048. */
   maxDimension?: number;
-  /** First WebP quality to try (0-1). Default: 0.85. */
+  /** First quality to try (0-1). Default: 0.85. Ignored for PNG. */
   initialQuality?: number;
   /** Never go below this quality before shrinking the dimensions instead. Default: 0.5. */
   minQuality?: number;
@@ -11,8 +11,48 @@ export interface CompressOptions {
 
 const ONE_MB = 1024 * 1024;
 
-function canvasToBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob | null> {
-  return new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
+type OutputType = 'image/webp' | 'image/jpeg' | 'image/png';
+
+const EXTENSIONS: Record<OutputType, string> = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
+
+function canvasToBlob(canvas: HTMLCanvasElement, type: OutputType, quality: number): Promise<Blob | null> {
+  return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+}
+
+let webpSupport: Promise<boolean> | null = null;
+
+/** Safari (every browser on iPhone) can show WebP but not encode it: toBlob quietly returns a PNG instead. */
+function canEncodeWebP(): Promise<boolean> {
+  if (!webpSupport) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    webpSupport = canvasToBlob(canvas, 'image/webp', 0.8).then((b) => b?.type === 'image/webp');
+  }
+  return webpSupport;
+}
+
+/** True if any pixel is (partly) transparent. Checked on a small copy, which is enough to spot a cut-out background. */
+function hasTransparency(bitmap: ImageBitmap): boolean {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return true; // can't tell: keep PNG so a transparent background is never lost
+  ctx.drawImage(bitmap, 0, 0, size, size);
+  const data = ctx.getImageData(0, 0, size, size).data;
+  for (let i = 3; i < data.length; i += 4) if (data[i] < 255) return true;
+  return false;
+}
+
+/**
+ * WebP where the browser can encode it. Otherwise (Safari, every browser on iPhone) JPEG, unless the
+ * image really has a transparent background (a cut-out logo), which only PNG keeps; JPEG would turn it black.
+ * Opaque PNGs, such as ChatGPT graphics, go to JPEG so they stay sharp under the size limit.
+ */
+async function pickOutputType(file: File, bitmap: ImageBitmap): Promise<OutputType> {
+  if (await canEncodeWebP()) return 'image/webp';
+  const mayBeTransparent = /^image\/(png|gif|webp|svg)/.test(file.type);
+  return mayBeTransparent && hasTransparency(bitmap) ? 'image/png' : 'image/jpeg';
 }
 
 async function loadBitmap(file: File): Promise<ImageBitmap> {
@@ -21,14 +61,14 @@ async function loadBitmap(file: File): Promise<ImageBitmap> {
 }
 
 /**
- * Compresses an image in the browser to WebP and keeps it under `maxBytes`
- * (1 MB by default). It lowers the quality first, then shrinks the dimensions,
- * so large photos still end up under the limit. Run this before uploading to
+ * Compresses an image in the browser (WebP, or JPEG/PNG on browsers that can't encode WebP, such as
+ * Safari on iPhone) and keeps it under `maxBytes` (1 MB by default). It lowers the quality first,
+ * then shrinks the dimensions, so large photos still end up under the limit. Run this before uploading to
  * Firebase Storage to save bandwidth.
  *
  * Browser only (uses Canvas); call it from client components / event handlers.
  */
-export async function compressImageToWebP(
+export async function compressImage(
   file: File,
   options: CompressOptions = {}
 ): Promise<File> {
@@ -48,6 +88,7 @@ export async function compressImageToWebP(
 
   const bitmap = await loadBitmap(file);
   try {
+    const type = await pickOutputType(file, bitmap);
     let scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
 
     // Shrink up to 6 times; each pass tries qualities from high to low.
@@ -62,14 +103,13 @@ export async function compressImageToWebP(
       if (!ctx) throw new Error('Este navegador no tiene canvas disponible.');
       ctx.drawImage(bitmap, 0, 0, width, height);
 
-      for (let quality = initialQuality; quality >= minQuality - 1e-6; quality -= 0.1) {
-        const blob = await canvasToBlob(canvas, quality);
+      // PNG has no quality setting, so it only gets one try per size.
+      const lowest = type === 'image/png' ? initialQuality : minQuality;
+      for (let quality = initialQuality; quality >= lowest - 1e-6; quality -= 0.1) {
+        const blob = await canvasToBlob(canvas, type, quality);
         if (!blob) throw new Error('No se pudo codificar la imagen.');
-        if (blob.type !== 'image/webp') {
-          throw new Error('This browser cannot encode WebP images.');
-        }
         if (blob.size <= maxBytes) {
-          return toFile(blob, file.name);
+          return toFile(blob, file.name, blob.type as OutputType);
         }
       }
 
@@ -86,13 +126,13 @@ export async function compressImageToWebP(
 
 /** Compresses several photos, preserving order. */
 export function compressImages(files: File[], options?: CompressOptions): Promise<File[]> {
-  return Promise.all(files.map((f) => compressImageToWebP(f, options)));
+  return Promise.all(files.map((f) => compressImage(f, options)));
 }
 
-function toFile(blob: Blob, originalName: string): File {
+function toFile(blob: Blob, originalName: string, type: OutputType): File {
   const baseName = originalName.replace(/\.[^.]+$/, '') || 'photo';
-  return new File([blob], `${baseName}.webp`, {
-    type: 'image/webp',
+  return new File([blob], `${baseName}.${EXTENSIONS[type] ?? 'jpg'}`, {
+    type,
     lastModified: Date.now(),
   });
 }
