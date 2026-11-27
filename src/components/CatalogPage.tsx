@@ -16,7 +16,7 @@ import FavoriteButton from '@/src/components/FavoriteButton';
 import SiteNavLinks from '@/src/components/SiteNavLinks';
 import MobileNavMenu from '@/src/components/MobileNavMenu';
 import { useClient } from '@/src/context/ClientContext';
-import { applyBoxFirst, applyLevel } from '@/src/utils/pricing';
+import { applyBoxFirst, applyLevel, cardPrices } from '@/src/utils/pricing';
 import InfoSections from '@/src/components/InfoSections';
 import BrandName from '@/src/components/BrandName';
 
@@ -470,7 +470,9 @@ const activeFilters =
               !embedded && (idx === 0 || visible[idx - 1].type !== prop.type) ? (
                 <h3 className="col-span-full mt-4 first:mt-0 md:mt-6 text-xl md:text-2xl font-semibold tracking-tight">{sectionLabel(prop)}</h3>
               ) : null;
-                        const soldOut = prop.inStock === false;
+            const soldOut = prop.inStock === false;
+            // Card rows: title, units per case, price per unit, price per case.
+            const card = cardPrices(prop, level);
             return (
             <Fragment key={String(prop.id)}>
             {sectionHeading}
@@ -492,14 +494,15 @@ const activeFilters =
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
-              <div className="absolute top-3 left-3 md:top-5 md:left-5 z-10 flex flex-wrap gap-1.5">
+              {/* Top left: favourite (and the "Sin stock" badge); top right: add to cart */}
+              <div className="absolute top-3 left-3 md:top-5 md:left-5 z-10 flex flex-wrap items-center gap-1.5">
+                {typeof prop.id === 'string' && <FavoriteButton productId={prop.id} title={prop.title} className="w-8 h-8" />}
                 {prop.inStock === false && (
                   <span className="bg-black/80 text-white text-[10px] md:text-xs font-semibold px-2 md:px-3 py-1 rounded-full">Sin stock</span>
                 )}
               </div>
 
               <div className="absolute top-3 right-3 md:top-5 md:right-5 z-10 flex items-center gap-1.5">
-                {typeof prop.id === 'string' && <FavoriteButton productId={prop.id} title={prop.title} className="w-8 h-8" />}
                 <button
                   type="button"
                   onClick={() => addToCart(prop)}
@@ -512,58 +515,63 @@ const activeFilters =
               </div>
 
               <div className="relative z-10 text-white pointer-events-none">
-                <h2 className={`${layout === 'one' ? 'text-2xl mb-3' : 'text-sm mb-2'} md:text-lg md:mb-3 font-semibold tracking-tight leading-tight`}>{prop.title}</h2>
-                <div className={`flex flex-wrap items-end justify-between gap-x-2 ${layout === 'one' ? 'text-lg' : 'text-xs'} md:text-sm font-medium`}>
-                  <span className="text-white/80 truncate">{prop.area}</span>
-                  <span className="max-w-full font-semibold">
-                    {prop.salePrice ? (
-                      <>
-                        <s className="text-white/60 font-normal mr-1.5">{prop.price}</s>
-                        {prop.salePrice}
-                      </>
-                    ) : (
-                      prop.price
-                    )}
-                  </span>
-                </div>
+                <h2 className={`${layout === 'one' ? 'text-2xl' : 'text-sm'} md:text-lg font-semibold tracking-tight leading-tight truncate`}>{prop.title}</h2>
+                {/* Row 2: units per case · price per unit · price per case */}
+                <p
+                  className={`mt-1 md:mt-1.5 ${layout === 'one' ? 'text-base' : 'text-[11px]'} md:text-sm truncate whitespace-nowrap`}
+                  title={[card.units, ...card.prices.map((l) => `${l.price}${l.label}`)].filter(Boolean).join(' · ')}
+                >
+                  {card.units && <span className="text-white/80">{card.units}</span>}
+                  {card.prices.map((line, i) => (
+                    <Fragment key={line.label || 'price'}>
+                      {(card.units || i > 0) && <span className="text-white/50 mx-1">·</span>}
+                      <span className="font-semibold">{line.price}</span>
+                      <span className="text-white/80">{line.label}</span>
+                    </Fragment>
+                  ))}
+                </p>
               </div>
             </div>
             </div>
             {layout === 'list' && (
               <div className={`md:hidden flex items-center gap-3 overflow-hidden rounded-2xl ${soft} text-[#1D1D1F] pr-2.5 shadow-lg shadow-black/25 transition-transform duration-300 ease-out hover:scale-[1.02] active:scale-[0.98]`}>
-                {prop.href ? (
-                  <Link
-                    href={prop.href}
-                    aria-label={`Ver ${prop.title}`}
-                    className={`relative w-32 h-32 shrink-0 overflow-hidden bg-[#E5E5EA] ${soldOut ? 'opacity-50 grayscale' : ''}`}
-                  >
-                    <PropertyImage src={prop.image} alt={prop.title} variant="thumb" sizes="128px" />
-                  </Link>
-                ) : (
-                  <div className={`relative w-32 h-32 shrink-0 overflow-hidden bg-[#E5E5EA] ${soldOut ? 'opacity-50 grayscale' : ''}`}>
-                    <PropertyImage src={prop.image} alt={prop.title} variant="thumb" sizes="128px" />
-                  </div>
-                )}
+                <div className="relative shrink-0">
+                  {prop.href ? (
+                    <Link
+                      href={prop.href}
+                      aria-label={`Ver ${prop.title}`}
+                      className={`relative block w-32 h-32 overflow-hidden bg-[#E5E5EA] ${soldOut ? 'opacity-50 grayscale' : ''}`}
+                    >
+                      <PropertyImage src={prop.image} alt={prop.title} variant="thumb" sizes="128px" />
+                    </Link>
+                  ) : (
+                    <div className={`relative w-32 h-32 overflow-hidden bg-[#E5E5EA] ${soldOut ? 'opacity-50 grayscale' : ''}`}>
+                      <PropertyImage src={prop.image} alt={prop.title} variant="thumb" sizes="128px" />
+                    </div>
+                  )}
+                  {typeof prop.id === 'string' && (
+                    <FavoriteButton productId={prop.id} title={prop.title} className="absolute top-2 left-2 z-10 w-8 h-8" />
+                  )}
+                </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold leading-tight line-clamp-2">{prop.href ? <Link href={prop.href}>{prop.title}</Link> : prop.title}</p>
-                  <p className="text-xs text-[#515154] mt-0.5 truncate">{prop.area}</p>
-                  <p className="text-base font-semibold mt-1">
-                    {soldOut ? (
-                      <span className="text-xs font-semibold text-[#515154]">Sin stock</span>
-                    ) : prop.salePrice ? (
-                      <>
-                        <s className="text-[#86868B] font-normal mr-1.5">{prop.price}</s>
-                        {prop.salePrice}
-                      </>
-                    ) : (
-                      prop.price
-                    )}
-                  </p>
+                  <p className="text-sm font-semibold leading-tight truncate">{prop.href ? <Link href={prop.href}>{prop.title}</Link> : prop.title}</p>
+                  {/* Row 2: units per case · price per unit · price per case */}
+                  {soldOut ? (
+                    <p className="text-xs font-semibold text-[#515154] mt-1">Sin stock</p>
+                  ) : (
+                    <p className="text-xs mt-1 truncate whitespace-nowrap">
+                      {card.units && <span className="text-[#515154]">{card.units}</span>}
+                      {card.prices.map((line, i) => (
+                        <Fragment key={line.label || 'price'}>
+                          {(card.units || i > 0) && <span className="text-[#86868B] mx-1">·</span>}
+                          <span className="font-semibold text-sm">{line.price}</span>
+                          <span className="text-[#515154]">{line.label}</span>
+                        </Fragment>
+                      ))}
+                    </p>
+                  )}
                 </div>
                 <div className="flex flex-col items-end gap-1.5 shrink-0">
-                  {typeof prop.id === 'string' && (
-                    <FavoriteButton productId={prop.id} title={prop.title} className="w-8 h-8 border border-[#000000]/5" />
-                  )}
                   <button
                     type="button"
                     onClick={() => addToCart(prop)}

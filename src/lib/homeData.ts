@@ -43,6 +43,9 @@ export type HomeProperty = {
   salePrice?: string;
   /** Raw selling data (never changed by price levels), used to offer the box to wholesale clients. */
   sale?: {
+    /** The item's own list price and unit, kept as entered (applyBoxFirst rewrites the top-level ones). */
+    listPrice?: number;
+    pricingMode?: PricingMode;
     salePrice?: number;
     boxWeight?: number;
     unitWeight?: number;
@@ -92,6 +95,8 @@ export function toHomeProperty(p: Property, label: (t: string) => string): HomeP
     listPrice: p.price,
     unitPrice: p.salePrice ?? p.price,
     sale: {
+      listPrice: p.price,
+      pricingMode: p.pricingMode,
       salePrice: p.salePrice,
       boxWeight: p.boxWeight,
       unitWeight: p.unitWeight,

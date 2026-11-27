@@ -67,6 +67,22 @@ export function saleOptions(
   opts: { allowLoose?: boolean } = {},
 ): SaleOption[] {
   const base: PricingMode = src.pricingMode ?? 'por_kilo';
+  const all = allOptions(src);
+
+  if (audience === 'wholesale' && all.por_caja) {
+    const loose = src.looseAllowed || opts.allowLoose;
+    const looseOption = all.por_unidad ?? (base !== 'por_caja' ? all[base] : undefined);
+    return loose && looseOption ? [all.por_caja, looseOption] : [all.por_caja];
+  }
+
+  const wanted: PricingMode[] = audience === 'wholesale' ? ['por_caja', 'por_unidad'] : ['por_kilo', 'por_unidad'];
+  const picked = wanted.map((m) => all[m]).filter((o): o is SaleOption => !!o);
+  return picked.length ? picked : [all[base] as SaleOption];
+}
+
+/** Every unit the item's price can be worked out in (its own unit, kilo, box, unit), from the box / unit data. */
+function allOptions(src: SaleSource): Partial<Record<PricingMode, SaleOption>> {
+  const base: PricingMode = src.pricingMode ?? 'por_kilo';
   const bw = src.boxWeight && src.boxWeight > 0 ? src.boxWeight : undefined;
   const uw = src.unitWeight && src.unitWeight > 0 ? src.unitWeight : undefined;
 
@@ -110,15 +126,7 @@ export function saleOptions(
     }
   }
 
-  if (audience === 'wholesale' && all.por_caja) {
-    const loose = src.looseAllowed || opts.allowLoose;
-    const looseOption = all.por_unidad ?? (base !== 'por_caja' ? all[base] : undefined);
-    return loose && looseOption ? [all.por_caja, looseOption] : [all.por_caja];
-  }
-
-  const wanted: PricingMode[] = audience === 'wholesale' ? ['por_caja', 'por_unidad'] : ['por_kilo', 'por_unidad'];
-  const picked = wanted.map((m) => all[m]).filter((o): o is SaleOption => !!o);
-  return picked.length ? picked : [all[base] as SaleOption];
+  return all;
 }
 
 /** "Caja de 12 unidades · 6 kg" (empty when the item has no box information). */
@@ -199,4 +207,58 @@ export function applyBoxFirst(items: HomeProperty[], level: LevelAdjustments | n
       area: boxDescription({ pricingMode: p.pricingMode, boxUnits: p.sale.boxUnits, boxWeight: p.sale.boxWeight }) || p.area,
     };
   });
+}
+
+/** One price on a product card: "$ 40" + "/u" (and the regular price when it is reduced). */
+export interface CardPrice {
+  label: string;
+  price: string;
+  was?: string;
+}
+
+const PER_LABEL: Record<PricingMode, string> = {
+  por_kilo: '/kg',
+  por_unidad: '/u',
+  por_atado: '/atado',
+  por_bolson: '/bolsón',
+  por_caja: '/caja',
+};
+
+/**
+ * What a product card shows on the line under the title, kept short to fit one row: the units per case
+ * ("12 u/caja"), the price per unit and the price per case (at the client's level price when one is logged in). Items without box information show their quantity and
+ * their own price only.
+ */
+export function cardPrices(p: HomeProperty, level: LevelAdjustments | null | undefined): { units: string; prices: CardPrice[] } {
+  const s = p.sale;
+  const fallback: CardPrice[] = [{ label: '', price: p.salePrice ?? p.price, was: p.salePrice ? p.price : undefined }];
+  if (!s || s.listPrice === undefined) return { units: p.area, prices: fallback };
+
+  const base: PricingMode = s.pricingMode ?? 'por_kilo';
+  const all = allOptions({
+    price: s.listPrice,
+    salePrice: s.salePrice,
+    pricingMode: base,
+    boxWeight: s.boxWeight,
+    unitWeight: s.unitWeight,
+    boxPrice: s.boxPrice,
+    unitPrice: s.manualUnitPrice,
+    boxUnits: s.boxUnits,
+  });
+  const line = (o: SaleOption): CardPrice => {
+    const { unit, was } = optionPrice(o, p.type, level);
+    return { label: PER_LABEL[o.mode], price: formatMoney(unit), was: was !== undefined ? formatMoney(was) : undefined };
+  };
+
+  const prices: CardPrice[] = [];
+  const single = all.por_unidad ?? (base !== 'por_caja' ? all[base] : undefined);
+  if (single) prices.push(line(single));
+  if (all.por_caja) prices.push(line(all.por_caja));
+
+  const units = s.boxUnits
+    ? `${s.boxUnits} ${base === 'por_atado' ? (s.boxUnits === 1 ? 'atado' : 'atados') : 'u'}/caja`
+    : s.boxWeight
+      ? `Caja ${String(s.boxWeight).replace('.', ',')} kg`
+      : p.area;
+  return { units, prices: prices.length ? prices : fallback };
 }
