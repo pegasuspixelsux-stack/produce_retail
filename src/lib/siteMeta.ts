@@ -6,12 +6,15 @@ export const brandOf = (b: { businessName?: string } | null | undefined) => b?.b
 export const SITE_DESCRIPTION =
   'Distribuidor hortifrutícola para la gastronomía de Punta del Este: frutas, verduras y hojas verdes frescas para restaurantes, hoteles y comercios. Catálogo mayorista y entregas diarias.';
 
-/** Link preview (WhatsApp, Facebook, X): the text of the /opengraph flyer and a screenshot of it. */
-export const SHARE_TITLE = 'Tus clientes piden solos. Siempre con tu margen.';
+/** Link preview (WhatsApp, Facebook, X) for the whole site: the /distribuidores graphic. */
+export const SHARE_TITLE = 'Recibí y gestioná los pedidos de tus clientes sin caos.';
 export const SHARE_DESCRIPTION =
-  'La app de pedidos para distribuidores de frutas y verduras. Pedidos fáciles de procesar · Precios dinámicos, cambios en segundos · Niveles de precio por cliente · Protegé tu margen en cada venta · Tus clientes repiten su pedido en un clic · Fidelizá con favoritos y app propia';
-/** A 1440 x 1440 px (square) screenshot of the /opengraph hero. WhatsApp caches previews hard: a changed image needs a new file name (opengraph-v7.jpg ...). */
-export const SHARE_IMAGE = '/opengraph-v6.jpg';
-export const SHARE_IMAGE_WIDTH = 1440;
-export const SHARE_IMAGE_HEIGHT = 1440;
-export const SHARE_IMAGE_ALT = 'La app de pedidos para distribuidores de frutas y verduras: el catálogo en un celular';
+  'Tus clientes ven sus precios, repiten pedidos en segundos y vos recibís todo ordenado, sin errores por teléfono ni mensajes perdidos.';
+/**
+ * A 2400 x 1260 px (1200 x 630 at 2x) screenshot of the /distribuidores canvas. WhatsApp caches previews hard:
+ * a changed image needs a new file name (opengraph-v8.jpg ...).
+ */
+export const SHARE_IMAGE = '/opengraph-v7.jpg';
+export const SHARE_IMAGE_WIDTH = 2400;
+export const SHARE_IMAGE_HEIGHT = 1260;
+export const SHARE_IMAGE_ALT = 'Sistema de pedidos B2B: el catálogo de un cliente con sus precios y su pedido';

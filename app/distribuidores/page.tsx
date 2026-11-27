@@ -1,18 +1,13 @@
 import type { Metadata } from 'next';
 import { Minus, Plus, RotateCcw, Send } from 'lucide-react';
+import { SHARE_DESCRIPTION, SHARE_IMAGE, SHARE_IMAGE_ALT, SHARE_IMAGE_HEIGHT, SHARE_IMAGE_WIDTH, SHARE_TITLE } from '@/src/lib/siteMeta';
 
 /** Production domain shown in the mock browser bar (and printed on the share image). */
 const DOMAIN = 'produce-retail.vercel.app';
 
-const TITLE = 'Recibí y gestioná los pedidos de tus clientes sin caos.';
-const DESCRIPTION =
-  'Tus clientes ven sus precios, repiten pedidos en segundos y vos recibís todo ordenado, sin errores por teléfono ni mensajes perdidos.';
-
-/**
- * The share image is a 2x screenshot of this page's 1200 x 630 canvas (2400 x 1260 px, under WhatsApp's 600 KB limit).
- * WhatsApp caches previews hard: when the graphic changes, save it under a new file name (og-distribuidores-v2.jpg ...).
- */
-const SHARE_IMAGE = '/og-distribuidores.jpg';
+// The whole site's link preview is this graphic (texts and image in src/lib/siteMeta.ts).
+const TITLE = SHARE_TITLE;
+const DESCRIPTION = SHARE_DESCRIPTION;
 
 export const metadata: Metadata = {
   title: 'Sistema de pedidos B2B para distribuidoras',
@@ -23,7 +18,7 @@ export const metadata: Metadata = {
     url: '/distribuidores',
     title: TITLE,
     description: DESCRIPTION,
-    images: [{ url: SHARE_IMAGE, width: 2400, height: 1260, alt: 'Sistema de pedidos B2B: el catálogo de un cliente con sus precios y su pedido', type: 'image/jpeg' }],
+    images: [{ url: SHARE_IMAGE, width: SHARE_IMAGE_WIDTH, height: SHARE_IMAGE_HEIGHT, alt: SHARE_IMAGE_ALT, type: 'image/jpeg' }],
   },
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [SHARE_IMAGE] },
 };
